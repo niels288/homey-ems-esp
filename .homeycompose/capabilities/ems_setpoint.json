@@ -1,0 +1,9 @@
+{
+	"type": "number",
+	"title": { "en": "Setting", "nl": "Instelling" },
+	"getable": true,
+	"setable": true,
+	"insights": true,
+	"uiComponent": "slider",
+	"icon": "/assets/icon.svg"
+}

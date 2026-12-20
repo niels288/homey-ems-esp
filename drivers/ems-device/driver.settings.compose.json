@@ -32,8 +32,8 @@
 		},
 		"value": "",
 		"hint": {
-			"en": "Only needed to switch things on the gateway, such as extra hot water (thermostat). EMS-ESP web interface → Settings → Security → Manage Users → key icon at an admin user.",
-			"nl": "Alleen nodig om iets op de gateway te schakelen, zoals extra warm water (thermostaat). EMS-ESP-webinterface → Settings → Security → Manage Users → sleutelicoon bij een admin-gebruiker."
+			"en": "Only needed to change settings on the gateway, such as extra hot water or the aux heater. EMS-ESP web interface → Settings → Security → Manage Users → key icon at an admin user.",
+			"nl": "Alleen nodig om instellingen op de gateway te wijzigen, zoals extra warm water of de bijverwarming. EMS-ESP-webinterface → Settings → Security → Manage Users → sleutelicoon bij een admin-gebruiker."
 		}
 	}
 ]

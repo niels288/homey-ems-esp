@@ -1,8 +1,52 @@
 const Homey = require("homey");
 const { Gateway, describeError } = require("../../lib/gateway");
 
+const CHOICES = ["ems_dhw_mode"];
+
 // Pairing and repair share the "values" view: `values` lists each device's choices, `save` takes the hidden keys per device id.
 module.exports = class EmsDriver extends Homey.Driver {
+	async onInit() {
+		this.#action("set_switch", ["ems_switch"], ({ state }) => state === "on");
+		this.#action("set_number", ["ems_setpoint"], ({ value }) => value);
+		const choice = this.#action(
+			"set_choice",
+			CHOICES,
+			({ choice }) => choice.id,
+		);
+		choice.registerArgumentAutocompleteListener(
+			"choice",
+			async (query, { setting }) =>
+				setting ? this.#choicesOf(setting.id, query) : [],
+		);
+	}
+
+	// Every action picks one of the device's settings of these kinds and writes the value `valueFrom` takes from its arguments.
+	#action(id, kinds, valueFrom) {
+		const card = this.homey.flow.getActionCard(id);
+		card.registerRunListener((args) =>
+			args.device.writeSetting(args.setting.id, valueFrom(args)),
+		);
+		card.registerArgumentAutocompleteListener(
+			"setting",
+			async (query, { device }) => matching(device.settings(kinds), query),
+		);
+		return card;
+	}
+
+	// The titles come from the capability definition, in the user's language.
+	#choicesOf(capabilityId, query) {
+		const base = capabilityId.split(".")[0];
+		const values = this.homey.manifest.capabilities[base]?.values ?? [];
+		const language = this.homey.i18n.getLanguage();
+		return matching(
+			values.map(({ id, title }) => ({
+				id,
+				name: title[language] ?? title.en,
+			})),
+			query,
+		);
+	}
+
 	async onPair(session) {
 		let gateway;
 		let emsDevices = [];
@@ -74,3 +118,8 @@ module.exports = class EmsDriver extends Homey.Driver {
 		});
 	}
 };
+
+function matching(items, query) {
+	const wanted = query.toLowerCase();
+	return items.filter(({ name }) => name.toLowerCase().includes(wanted));
+}
