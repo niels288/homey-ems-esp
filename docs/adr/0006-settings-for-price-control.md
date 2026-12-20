@@ -17,16 +17,24 @@ listed as writeable but never carry a value (`boiler/pvmaxcomp`,
 with a value were chosen instead: `boiler/hpmaxpower`, `boiler/dhw.seltemp`,
 `thermostat/dhw.mode`.
 
+Then each setting was written, read back and restored on that installation
+(2026-12-20). Accepted (HTTP 200) but without effect: `boiler/dhw.seltemp`
+(the thermostat sets it), `thermostat/hc1.mode` (as text and as position).
+The tank temperature a heat pump holds is the boiler's switch-off temperature
+per mode, `dhw.comfoff` and `dhw.ecooff`; both took a new value. The
+thermostat's `dhw.disinfecting` turns the weekly legionella program on or off
+(day and time are separate entities); it does not start a run now, so a flow
+"on in a cheap hour" would not do what it says.
+
 ## Decision
 
 - The allowlist (`SETTINGS` in `lib/capabilities.js`) holds three kinds:
-  - **switch** (`ems_switch`): `thermostat/dhw.charge`, `thermostat/dhw.disinfecting`,
+  - **switch** (`ems_switch`): `thermostat/dhw.charge`,
     `boiler/auxheateronly`, `boiler/auxheateroff`;
   - **setpoint** (`ems_setpoint`, a slider) with the app's own limits:
-    `boiler/hpmaxpower` 50–100 %, `boiler/dhw.seltemp` 40–60 °C,
+    `boiler/hpmaxpower` 50–100 %, `boiler/dhw.comfoff` and `boiler/dhw.ecooff` 45–60 °C,
     `thermostat/hc1.seltemp` 15–25 °C, `thermostat/hc1.offsettemp` −5…+5 °C;
-  - **mode** (a picker): `thermostat/hc1.mode` (`ems_hc_mode`) and
-    `thermostat/dhw.mode` (`ems_dhw_mode`).
+  - **mode** (a picker): `thermostat/dhw.mode` (`ems_dhw_mode`).
 - A mode's values are fixed in its capability definition (titles in English
   and Dutch) and written as the gateway's enum position, because the gateway
   names them in its own language. When the gateway's list has another length
@@ -35,7 +43,8 @@ with a value were chosen instead: `boiler/hpmaxpower`, `boiler/dhw.seltemp`,
 - Three Flow action cards (switch, value, mode) pick one of the device's
   settings and write through the same capability listener as the device.
 - Not on the list, on purpose: the heating-curve shape, max flow temperature,
-  frost protection, pump settings. Set once, then left alone.
+  frost protection, pump settings. Set once, then left alone. Nor the
+  entities the installation ignores, nor the legionella program switch.
 
 ## Consequences
 
@@ -44,4 +53,7 @@ with a value were chosen instead: `boiler/hpmaxpower`, `boiler/dhw.seltemp`,
 - Per-device enum values through capability options are not documented by
   Homey; fixed capabilities avoid depending on them, at the cost of one
   capability per mode.
+- A write the gateway accepts may still be ignored by the bus device; the next
+  poll shows the real value again. One restore of the legionella switch was
+  ignored once and taken on a second try.
 - Other thermostats with other enums for these keys get no picker.

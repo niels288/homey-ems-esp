@@ -6,9 +6,9 @@ gateway's IP address; the app asks the gateway which values exist and creates
 them in Homey. No MQTT broker, no manual mapping.
 
 **Status:** reads values, and writes a short list of settings for price-based
-control (ADR 0006): extra hot water, legionella run, aux heater only / off,
-compressor max power, hot water and room temperature, heating-curve offset,
-heating and hot water mode. On the device and as Flow action cards, within
+control (ADR 0006): extra hot water, aux heater only / off, compressor max
+power, hot water switch-off temperature (comfort, eco), room temperature,
+heating-curve offset and hot water mode. On the device and as Flow action cards, within
 safe limits. Writing needs the gateway's access token (device settings;
 EMS-ESP web interface → Settings → Security → Manage Users → key icon).
 Developed with a Nefit EnviLine split heat pump.

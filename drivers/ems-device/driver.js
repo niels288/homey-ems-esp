@@ -1,7 +1,7 @@
 const Homey = require("homey");
 const { Gateway, describeError } = require("../../lib/gateway");
 
-const CHOICES = ["ems_hc_mode", "ems_dhw_mode"];
+const CHOICES = ["ems_dhw_mode"];
 
 // Pairing and repair share the "values" view: `values` lists each device's choices, `save` takes the hidden keys per device id.
 module.exports = class EmsDriver extends Homey.Driver {

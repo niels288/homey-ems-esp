@@ -170,19 +170,19 @@ test("homeyValue reads on/off in every language the gateway speaks", () => {
 
 test("allowlisted numbers become sliders with the app's limits, not the gateway's", () => {
 	const tank = capabilityFor(
-		"dhw.seltemp",
-		entities.boiler["dhw.seltemp"],
+		"dhw.comfoff",
+		entities.boiler["dhw.comfoff"],
 		"boiler",
 	);
-	assert.equal(tank.id, "ems_setpoint.dhw_seltemp");
+	assert.equal(tank.id, "ems_setpoint.dhw_comfoff");
 	assert.deepEqual(
 		[tank.options.min, tank.options.max, tank.options.units.en],
-		[40, 60, "°C"],
+		[45, 60, "°C"],
 	);
-	assert.equal(homeyValue(tank, 47), 47);
-	assert.equal(gatewayValue(tank, 55), 55);
-	assert.throws(() => gatewayValue(tank, 254), RangeError);
-	assert.throws(() => gatewayValue(tank, 39), RangeError);
+	assert.equal(homeyValue(tank, 55), 55);
+	assert.equal(gatewayValue(tank, 58), 58);
+	assert.throws(() => gatewayValue(tank, 65), RangeError);
+	assert.throws(() => gatewayValue(tank, 44), RangeError);
 	const offset = capabilityFor(
 		"hc1.offsettemp",
 		entities.thermostat["hc1.offsettemp"],
@@ -192,30 +192,30 @@ test("allowlisted numbers become sliders with the app's limits, not the gateway'
 	assert.throws(() => gatewayValue(offset, -6), RangeError);
 });
 
-test("allowlisted modes become pickers that read the gateway's text and write its position", () => {
-	const mode = capabilityFor(
-		"hc1.mode",
-		entities.thermostat["hc1.mode"],
-		"thermostat",
-	);
-	assert.equal(mode.id, "ems_hc_mode.hc1_mode");
-	assert.equal(homeyValue(mode, "auto"), "1");
-	assert.equal(homeyValue(mode, "unknown"), null);
-	assert.equal(gatewayValue(mode, "1"), 1);
+test("the hot water mode becomes a picker that reads the gateway's text and writes its position", () => {
 	const water = capabilityFor(
 		"dhw.mode",
 		entities.thermostat["dhw.mode"],
 		"thermostat",
 	);
+	assert.equal(water.id, "ems_dhw_mode.dhw_mode");
 	assert.equal(homeyValue(water, "comfort"), "3");
+	assert.equal(homeyValue(water, "unknown"), null);
+	assert.equal(gatewayValue(water, "2"), 2);
 });
 
 test("a mode whose list differs from the app's picker stays out instead of writing the wrong position", () => {
-	const other = {
-		...entities.thermostat["hc1.mode"],
-		enum: ["night", "day", "auto"],
-	};
-	assert.equal(capabilityFor("hc1.mode", other, "thermostat"), null);
+	const other = { ...entities.thermostat["dhw.mode"], enum: ["off", "on"] };
+	assert.equal(capabilityFor("dhw.mode", other, "thermostat"), null);
+});
+
+test("settings the heat pump ignores stay out", () => {
+	for (const [type, key] of [
+		["boiler", "dhw.seltemp"],
+		["thermostat", "hc1.mode"],
+		["thermostat", "dhw.disinfecting"],
+	])
+		assert.equal(capabilityFor(key, entities[type][key], type), null, key);
 });
 
 test("aux heater switches are settings; settings off the allowlist and on the wrong device stay out", () => {
