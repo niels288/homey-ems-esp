@@ -1,70 +1,80 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-  <title>Heat pump outdoor and indoor unit</title>
-  <!-- The devices this driver adds: a heat pump's outdoor unit and its indoor unit, seen from the right, on white. -->
+  <title>EMS-ESP gateway connected to a heat pump's indoor unit</title>
+  <!-- What this driver talks to: the indoor unit of a heat pump (an EMS device) and, in front, the EMS-ESP gateway
+       plugged into the unit's service jack, as BBQKees shows it. On white. -->
   <defs>
-    <linearGradient id="oFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#dfe4ea"/></linearGradient>
-    <linearGradient id="oSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3cbd5"/><stop offset="1" stop-color="#a9b3bf"/></linearGradient>
-    <linearGradient id="oTop" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#eef1f5"/><stop offset="1" stop-color="#f8f9fb"/></linearGradient>
-    <radialGradient id="grille" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#3a4452"/><stop offset="1" stop-color="#1f252e"/></radialGradient>
-    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8896"/><stop offset="1" stop-color="#4c5664"/></linearGradient>
-    <linearGradient id="iFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6eaef"/></linearGradient>
-    <linearGradient id="iSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdd4dc"/><stop offset="1" stop-color="#b6bfca"/></linearGradient>
-    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2733"/><stop offset="1" stop-color="#2c3946"/></linearGradient>
-    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8743f"/><stop offset=".5" stop-color="#e0a06a"/><stop offset="1" stop-color="#a5632f"/></linearGradient>
-    <linearGradient id="white" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dee5"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd4dc"/></linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <!-- EMS-ESP Gateway E32 V2 (about 115 x 85 x 30 mm), seen from the front and a little above, front face at
+         (0,0)-(230,60) in its own units (2 units per mm). Front panel, left to right as on the real unit: status
+         LED, RJ45, USB-C, orange EMS bus terminal, 3.5 mm service jack, DC barrel jack, small switch. -->
+    <linearGradient id="gwTop" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="gwFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset="1" stop-color="#d9dde2"/></linearGradient>
+    <linearGradient id="gwSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d3d8de"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
+    <linearGradient id="gwTerm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a55"/><stop offset="1" stop-color="#e2502c"/></linearGradient>
+    <linearGradient id="gwMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset="1" stop-color="#aab1ba"/></linearGradient>
+    <g id="gateway">
+      <!-- top and right side, along one depth direction (+44, -92) from the front's corners -->
+      <path d="M14 0H222Q236 0 242 -12L274 -80Q280 -92 266 -92H58Q44 -92 38 -80L6 -12Q0 0 14 0Z" fill="url(#gwTop)" stroke="#cdd2d8" stroke-width="1.5"/>
+      <path d="M236 6L276 -78Q280 -86 280 -76V-36Q280 -28 276 -22L240 54Q236 62 236 50Z" fill="url(#gwSide)"/>
+      <!-- front -->
+      <rect x="0" y="0" width="236" height="62" rx="12" fill="url(#gwFront)" stroke="#c9ced5" stroke-width="1.5"/>
+      <rect x="16" y="10" width="204" height="42" rx="6" fill="#e3e6ea" stroke="#c3c9d0" stroke-width="1.5"/>
+      <circle cx="28" cy="36" r="3.2" fill="#22c55e"/>
+      <circle cx="28" cy="36" r="7" fill="#22c55e" opacity=".25"/>
+      <rect x="40" y="18" width="32" height="27" rx="2" fill="url(#gwMetal)" stroke="#8a929c" stroke-width="1.2"/>
+      <rect x="44" y="24" width="24" height="17" fill="#1d2228"/>
+      <rect x="52" y="20" width="8" height="5" fill="#1d2228"/>
+      <rect x="84" y="31" width="20" height="7" rx="3.5" fill="#2a3038"/>
+      <rect x="114" y="16" width="24" height="18" rx="2" fill="url(#gwTerm)"/>
+      <rect x="114" y="32" width="24" height="20" rx="2" fill="url(#gwTerm)"/>
+      <circle cx="120" cy="24" r="3.6" fill="#b9bec5" stroke="#8a929c"/><circle cx="132" cy="24" r="3.6" fill="#b9bec5" stroke="#8a929c"/>
+      <rect x="116.5" y="38" width="7" height="9" fill="#9e2d14"/><rect x="128.5" y="38" width="7" height="9" fill="#9e2d14"/>
+      <circle cx="154" cy="33" r="6.5" fill="#20252b"/><circle cx="154" cy="33" r="2.4" fill="#5b636d"/>
+      <rect x="170" y="20" width="22" height="25" rx="2" fill="#1f2328"/><circle cx="181" cy="32.5" r="5.5" fill="#3a4048"/>
+      <rect x="198" y="34" width="12" height="7" rx="1.5" fill="#c9ced5" stroke="#9aa1aa"/>
+    </g>
+
+    <linearGradient id="iFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8ebef"/></linearGradient>
+    <linearGradient id="iSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd5dc"/><stop offset="1" stop-color="#b9c1ca"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3038"/><stop offset="1" stop-color="#15181d"/></linearGradient>
+    <linearGradient id="lcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6d39a"/><stop offset="1" stop-color="#93b878"/></linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9642f"/><stop offset=".5" stop-color="#e3a46e"/><stop offset="1" stop-color="#9c5a28"/></linearGradient>
+    <linearGradient id="insul" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4048"/><stop offset=".5" stop-color="#5b616a"/><stop offset="1" stop-color="#33373e"/></linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
   </defs>
-  <rect width="1000" height="1000" fill="#ffffff"/>
+  <rect width="1000" height="1000" fill="#fff"/>
 
-  <!-- ===== indoor unit, behind on the right (depth direction +60, -30) ===== -->
-  <path d="M880 160L940 130V500L880 530Z" fill="url(#iSide)"/>
-  <path d="M640 160L700 130H940L880 160Z" fill="#f4f6f9"/>
-  <rect x="640" y="160" width="240" height="370" rx="10" fill="url(#iFront)" stroke="#c9d0d9" stroke-width="2"/>
-  <rect x="680" y="200" width="160" height="70" rx="10" fill="url(#screen)"/>
-  <path d="M702 222H770M702 238H818M702 252H748" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round" opacity=".85"/>
-  <circle cx="760" cy="340" r="34" fill="#f3f5f8" stroke="#b9c2cd" stroke-width="4"/>
-  <circle cx="760" cy="340" r="22" fill="#e9edf2"/>
-  <circle cx="742" cy="420" r="6" fill="#22c55e"/><rect x="756" y="415" width="48" height="10" rx="5" fill="#d5dbe3"/>
-  <path d="M640 500H880" stroke="#d5dbe3" stroke-width="2"/>
-  <!-- pipes below: two water, two refrigerant -->
-  <rect x="672" y="530" width="18" height="110" fill="url(#white)"/>
-  <rect x="712" y="530" width="18" height="110" fill="url(#white)"/>
-  <rect x="790" y="530" width="14" height="110" fill="url(#copper)"/>
-  <rect x="822" y="530" width="11" height="110" fill="url(#copper)"/>
-  <g fill="#9aa4b1"><rect x="668" y="560" width="26" height="8" rx="2"/><rect x="708" y="560" width="26" height="8" rx="2"/><rect x="786" y="560" width="22" height="8" rx="2"/><rect x="818" y="560" width="19" height="8" rx="2"/></g>
+  <!-- pipes leave the unit's underside and run down out of the picture: two insulated water pipes, two copper
+       refrigerant lines -->
+  <rect x="380" y="620" width="30" height="380" fill="url(#insul)"/>
+  <rect x="440" y="620" width="30" height="380" fill="url(#insul)"/>
+  <rect x="566" y="620" width="16" height="380" fill="url(#copper)"/>
+  <rect x="606" y="620" width="12" height="380" fill="url(#copper)"/>
+  <rect y="700" width="1000" height="300" fill="url(#fade)"/>
 
-  <!-- ===== outdoor unit, in front on the left (depth direction +150, -75) ===== -->
-  <ellipse cx="420" cy="868" rx="330" ry="28" fill="#000" opacity=".12" filter="url(#shadow)"/>
-  <!-- feet -->
-  <path d="M120 820H600V848H120Z" fill="#59626e"/><path d="M600 820L700 770V798L600 848Z" fill="#454d58"/>
-  <!-- side with the coil's fins -->
-  <path d="M600 420L750 345V745L600 820Z" fill="url(#oSide)"/>
-  <g stroke="#8c97a4" stroke-width="2.5">
-    <path d="M622 420V798M644 409V787M666 398V776M688 387V765M710 376V754M732 365V743"/>
-  </g>
-  <!-- top -->
-  <path d="M100 420L250 345H750L600 420Z" fill="url(#oTop)" stroke="#d3d9e0" stroke-width="2"/>
-  <!-- front -->
-  <rect x="100" y="420" width="500" height="400" rx="8" fill="url(#oFront)" stroke="#c7ced7" stroke-width="2"/>
-  <g stroke="#b3bcc7" stroke-width="5" stroke-linecap="round"><path d="M135 470V770M160 470V770M185 470V770"/></g>
-  <!-- fan behind its grille -->
-  <circle cx="395" cy="620" r="165" fill="#d8dee6"/>
-  <circle cx="395" cy="620" r="150" fill="url(#grille)"/>
-  <g transform="translate(395 620)">
-    <path fill="url(#blade)" d="M0 0C-26-28-34-92-8-124C18-132 44-104 36-66C30-36 14-14 0 0Z"/>
-    <path fill="url(#blade)" d="M0 0C-26-28-34-92-8-124C18-132 44-104 36-66C30-36 14-14 0 0Z" transform="rotate(120)"/>
-    <path fill="url(#blade)" d="M0 0C-26-28-34-92-8-124C18-132 44-104 36-66C30-36 14-14 0 0Z" transform="rotate(240)"/>
-    <circle r="22" fill="#2a323d" stroke="#9aa4b1" stroke-width="4"/>
-  </g>
-  <g fill="none" stroke="#c4ccd6" stroke-width="3.5" opacity=".9">
-    <circle cx="395" cy="620" r="150"/><circle cx="395" cy="620" r="118"/><circle cx="395" cy="620" r="86"/><circle cx="395" cy="620" r="54"/>
-    <path d="M245 620H545M395 470V770M289 514L501 726M501 514L289 726"/>
-  </g>
-  <!-- rating plate and service cover -->
-  <rect x="470" y="440" width="105" height="40" rx="4" fill="#eef1f5" stroke="#cbd2db" stroke-width="2"/>
-  <path d="M480 452H560M480 462H545M480 471H552" stroke="#c1c9d3" stroke-width="2"/>
-  <!-- refrigerant connections on the side, to the indoor unit -->
-  <path d="M700 700C740 700 760 680 790 650V640" fill="none" stroke="url(#copper)" stroke-width="12" stroke-linecap="round"/>
-  <path d="M700 730C750 730 790 700 822 650V640" fill="none" stroke="url(#copper)" stroke-width="9" stroke-linecap="round"/>
-  <path d="M686 694L714 690V740L686 744Z" fill="#7b8592"/>
+  <!-- indoor unit, depth direction (+70, -35) -->
+  <path d="M690 80L760 45V585L690 620Z" fill="url(#iSide)"/>
+  <path d="M330 80L400 45H760L690 80Z" fill="#f5f7f9" stroke="#dde1e6" stroke-width="1.5"/>
+  <rect x="330" y="80" width="360" height="540" rx="10" fill="url(#iFront)" stroke="#cdd3da" stroke-width="2"/>
+  <path d="M330 440H690" stroke="#dfe3e8" stroke-width="2"/>
+  <!-- control panel: display, buttons and the service jack at its right end -->
+  <rect x="350" y="462" width="320" height="104" rx="14" fill="url(#panel)"/>
+  <rect x="452" y="484" width="118" height="54" rx="6" fill="url(#lcd)"/>
+  <rect x="368" y="480" width="34" height="34" rx="5" fill="none" stroke="#596170" stroke-width="2"/>
+  <circle cx="425" cy="496" r="13" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="425" cy="538" r="13" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="597" cy="511" r="15" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="632" cy="492" r="12" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="632" cy="532" r="12" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <rect x="652" y="500" width="14" height="24" rx="3" fill="#0b0c0f" stroke="#4a515c" stroke-width="1.5"/>
+
+  <!-- EMS-ESP gateway in front, nearer than the unit -->
+  <ellipse cx="215" cy="905" rx="185" ry="16" fill="#000" opacity=".14" filter="url(#shadow)"/>
+  <use href="#gateway" transform="translate(50 830) scale(1.1)"/>
+
+  <!-- service cable: from the gateway's 3.5 mm jack, round in front, up into the unit's service jack -->
+  <path d="M219 866L223 892" stroke="#15171b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M223 892C228 960 340 978 480 966C650 950 760 905 776 805C792 705 742 600 704 548C694 534 684 520 676 514"
+        fill="none" stroke="#15171b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M664 512L680 516" stroke="#15171b" stroke-width="12" stroke-linecap="round"/>
 </svg>

@@ -1,13 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
-  <title>Heat pump indoor unit</title>
-  <!-- The indoor unit seen from the right: front, top and side share one depth direction (+130, -65). Line work only. -->
-  <g fill="none" stroke="#000" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M200 190H590V810H200Z"/>
-    <path d="M200 190L330 125H720L590 190"/>
-    <path d="M590 810L720 745V125"/>
-    <rect x="270" y="270" width="250" height="110" rx="20"/>
-    <circle cx="395" cy="560" r="85"/>
-    <path d="M395 560L440 515"/>
-    <path d="M280 810V910M360 810V910M430 810V910M510 810V910"/>
+  <title>Heat pump indoor unit with its EMS-ESP gateway</title>
+  <!-- The indoor unit seen from the right, its control panel with the service jack, and the cable down to the
+       small gateway. One depth direction (+110, -55). Line work only. -->
+  <g fill="none" stroke="#000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 150H480V700H120Z"/>
+    <path d="M120 150L230 95H590L480 150"/>
+    <path d="M480 700L590 645V95"/>
+    <path d="M160 540H440V620H160Z"/>
+    <circle cx="410" cy="580" r="10"/>
+    <path d="M420 580C520 580 560 620 600 700C620 740 640 760 660 760"/>
+    <path d="M560 790L630 730H900L830 790Z"/>
+    <path d="M560 790H830V880H560Z"/>
+    <path d="M830 880L900 820V730"/>
   </g>
 </svg>
