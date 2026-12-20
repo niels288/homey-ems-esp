@@ -1,21 +1,29 @@
 const { overview } = require("../../lib/overview");
 
 const LABELS = [
-	"outdoor_unit",
-	"outdoor_sensor",
-	"condenser",
-	"element",
-	"valve",
+	"status_heating",
+	"status_dhw",
+	"status_defrost",
+	"status_aux",
+	"status_standby",
+	"outdoor",
+	"room",
+	"target",
 	"cylinder",
-	"buffer",
-	"pump",
-	"distributor",
-	"thermostat",
 	"flow",
 	"return",
-	"target_flow",
-	"compressor_off",
+	"compressor",
+	"off",
 	"defrost",
+	"reversed",
+	"aux_only",
+	"heat_from_air",
+	"electricity",
+	"air_in",
+	"evaporation",
+	"compressor_out",
+	"condensation",
+	"liquid",
 ];
 
 module.exports = {
@@ -32,7 +40,8 @@ module.exports = {
 			);
 		}
 		return {
-			...overview(byType, homey.i18n.getLanguage()),
+			...overview(byType),
+			language: homey.i18n.getLanguage(),
 			labels: Object.fromEntries(
 				LABELS.map((label) => [label, homey.__(`overview.${label}`)]),
 			),

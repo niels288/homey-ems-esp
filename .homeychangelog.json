@@ -15,7 +15,7 @@
     "nl": "Stuur de warmtepomp op energieprijs: bijverwarming, compressorvermogen, warmwater- en kamertemperatuur, stooklijn-offset en warmwatermodus stel je in op het apparaat en met Flow-kaarten, binnen veilige grenzen. De ventilator in de overzichtswidget draait nu gelijkmatig."
   },
   "1.4.0": {
-    "en": "The overview widget shows the outdoor unit defrosting: ice melting off, the fan standing still. A new reading 'Defrosting' can drive flows.",
-    "nl": "De overzichtswidget laat zien wanneer de buitenunit ontdooit: ijs dat wegsmelt en een stilstaande ventilator. De nieuwe waarde 'Ontdooien' kun je in flows gebruiken."
+    "en": "A new overview widget: the house in cross-section, with the fan, refrigerant and water flows, 3-way valve and tap water moving to the heat pump's real values. Ice forms and melts off when the outdoor unit defrosts. Tap the outdoor unit for the refrigerant temperatures. A new reading 'Defrosting' can drive flows.",
+    "nl": "Een nieuwe overzichtswidget: het huis in doorsnede, met ventilator, koudemiddel- en waterstromen, driewegklep en tapwater die bewegen op de echte waarden van de warmtepomp. IJs vormt zich en smelt weg als de buitenunit ontdooit. Tik op de buitenunit voor de koudemiddeltemperaturen. De nieuwe waarde 'Ontdooien' kun je in flows gebruiken."
   }
 }

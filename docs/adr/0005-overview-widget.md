@@ -1,6 +1,6 @@
 # ADR 0005 — System overview as a dashboard widget, drawn from capability values
 
-- **Status:** accepted, 2026-10-20
+- **Status:** accepted, 2026-10-20; drawing and text formatting replaced by ADR 0007
 
 ## Context
 
