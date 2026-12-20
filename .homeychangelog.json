@@ -9,5 +9,9 @@
   "1.2.0": {
     "en": "A dashboard widget with an overview of the heat pump installation, COP from the heat pump's own energy counters, a switch for extra hot water on the thermostat (needs the gateway's access token), and counters the heat pump does not have no longer show a bogus number.",
     "nl": "Een dashboardwidget met een overzicht van de warmtepompinstallatie, COP uit de eigen energietellers van de warmtepomp, een schakelaar voor extra warm water bij de thermostaat (vraagt het toegangstoken van de gateway), en tellers die de warmtepomp niet heeft tonen geen nepgetal meer."
+  },
+  "1.3.0": {
+    "en": "Steer the heat pump on energy prices: aux heater, compressor power, hot water and room temperature, heating-curve offset and modes can be set on the device and with Flow cards, within safe limits.",
+    "nl": "Stuur de warmtepomp op energieprijs: bijverwarming, compressorvermogen, warmwater- en kamertemperatuur, stooklijn-offset en modi stel je in op het apparaat en met Flow-kaarten, binnen veilige grenzen."
   }
 }

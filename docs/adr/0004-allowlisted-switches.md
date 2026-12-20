@@ -1,6 +1,6 @@
 # ADR 0004 — Writing only through an allowlist of switches
 
-- **Status:** accepted, 2026-10-20
+- **Status:** accepted, 2026-10-20; widened by ADR 0006
 
 ## Context
 

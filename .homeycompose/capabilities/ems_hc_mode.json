@@ -1,0 +1,13 @@
+{
+	"type": "enum",
+	"title": { "en": "Heating mode", "nl": "Verwarmingsmodus" },
+	"getable": true,
+	"setable": true,
+	"insights": false,
+	"uiComponent": "picker",
+	"icon": "/assets/icon.svg",
+	"values": [
+		{ "id": "0", "title": { "en": "Manual", "nl": "Handmatig" } },
+		{ "id": "1", "title": { "en": "Auto", "nl": "Auto" } }
+	]
+}

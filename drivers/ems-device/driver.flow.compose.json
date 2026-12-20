@@ -1,0 +1,76 @@
+{
+	"actions": [
+		{
+			"id": "set_switch",
+			"title": {
+				"en": "Turn a setting on or off",
+				"nl": "Zet een instelling aan of uit"
+			},
+			"titleFormatted": {
+				"en": "Turn [[setting]] [[state]]",
+				"nl": "Zet [[setting]] [[state]]"
+			},
+			"args": [
+				{
+					"type": "autocomplete",
+					"name": "setting",
+					"title": { "en": "Setting", "nl": "Instelling" }
+				},
+				{
+					"type": "dropdown",
+					"name": "state",
+					"title": { "en": "State", "nl": "Stand" },
+					"values": [
+						{ "id": "on", "title": { "en": "on", "nl": "aan" } },
+						{ "id": "off", "title": { "en": "off", "nl": "uit" } }
+					]
+				}
+			]
+		},
+		{
+			"id": "set_number",
+			"title": { "en": "Set a value", "nl": "Stel een waarde in" },
+			"titleFormatted": {
+				"en": "Set [[setting]] to [[value]]",
+				"nl": "Zet [[setting]] op [[value]]"
+			},
+			"hint": {
+				"en": "The app keeps every value within safe limits and refuses one outside them.",
+				"nl": "De app houdt elke waarde binnen veilige grenzen en weigert een waarde daarbuiten."
+			},
+			"args": [
+				{
+					"type": "autocomplete",
+					"name": "setting",
+					"title": { "en": "Setting", "nl": "Instelling" }
+				},
+				{
+					"type": "number",
+					"name": "value",
+					"title": { "en": "Value", "nl": "Waarde" },
+					"step": 0.5
+				}
+			]
+		},
+		{
+			"id": "set_choice",
+			"title": { "en": "Choose a mode", "nl": "Kies een modus" },
+			"titleFormatted": {
+				"en": "Set [[setting]] to [[choice]]",
+				"nl": "Zet [[setting]] op [[choice]]"
+			},
+			"args": [
+				{
+					"type": "autocomplete",
+					"name": "setting",
+					"title": { "en": "Setting", "nl": "Instelling" }
+				},
+				{
+					"type": "autocomplete",
+					"name": "choice",
+					"title": { "en": "Mode", "nl": "Modus" }
+				}
+			]
+		}
+	]
+}

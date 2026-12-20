@@ -1,0 +1,16 @@
+{
+	"type": "enum",
+	"title": { "en": "Hot water mode", "nl": "Warmwatermodus" },
+	"getable": true,
+	"setable": true,
+	"insights": false,
+	"uiComponent": "picker",
+	"icon": "/assets/icon.svg",
+	"values": [
+		{ "id": "0", "title": { "en": "Off", "nl": "Uit" } },
+		{ "id": "1", "title": { "en": "Eco+", "nl": "Eco+" } },
+		{ "id": "2", "title": { "en": "Eco", "nl": "Eco" } },
+		{ "id": "3", "title": { "en": "Comfort", "nl": "Comfort" } },
+		{ "id": "4", "title": { "en": "Auto", "nl": "Auto" } }
+	]
+}

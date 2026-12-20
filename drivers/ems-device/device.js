@@ -1,6 +1,10 @@
 const Homey = require("homey");
 const { Gateway, describeError } = require("../../lib/gateway");
-const { isDiscovered } = require("../../lib/capabilities");
+const {
+	gatewayValue,
+	isDiscovered,
+	isSetting,
+} = require("../../lib/capabilities");
 const { windowCop } = require("../../lib/cop");
 
 const RETRY_DISCOVERY_MS = 60_000;
@@ -107,36 +111,59 @@ module.exports = class EmsDevice extends Homey.Device {
 		return synced;
 	}
 
-	async #syncCapability({ id, key, options }) {
+	async #syncCapability(capability) {
+		const { id, options } = capability;
 		if (!this.hasCapability(id)) await this.addCapability(id);
-		if (id.startsWith("ems_switch.") && !this.#listening.has(id)) {
+		if (isSetting(id) && !this.#listening.has(id)) {
 			this.#listening.add(id);
-			this.registerCapabilityListener(id, (value) => this.#write(key, value));
+			this.registerCapabilityListener(id, (value) =>
+				this.#write(capability, value),
+			);
 		}
-		// Titles follow the gateway's language setting, which can change after pairing.
-		if (this.#titleOf(id) !== options.title.en) {
+		// Titles follow the gateway's language setting, which can change after pairing; limits change with the app.
+		if (!this.#hasOptions(id, options)) {
 			await this.setCapabilityOptions(id, options);
 		}
 	}
 
 	// Homey throws "Invalid Capability" for a capability that has no options stored yet,
 	// such as one added after pairing (athombv/homey-apps-sdk-issues#296).
-	#titleOf(id) {
+	#hasOptions(id, options) {
+		let stored;
 		try {
-			return this.getCapabilityOptions(id).title?.en;
+			stored = this.getCapabilityOptions(id);
 		} catch {
-			return undefined;
+			return false;
 		}
+		return Object.entries(options).every(
+			([name, value]) => JSON.stringify(stored[name]) === JSON.stringify(value),
+		);
+	}
+
+	/** The settings of one kind (`ems_switch`, `ems_setpoint`, a choice) this device offers, for a flow card to pick from. */
+	settings(kinds) {
+		return this.getCapabilities()
+			.filter((id) => kinds.includes(id.split(".")[0]))
+			.map((id) => ({
+				id,
+				name: this.getCapabilityOptions(id).title?.en ?? id,
+			}));
+	}
+
+	/** Writes a setting from a flow, through the same listener as the device's own controls. */
+	async writeSetting(id, value) {
+		await this.triggerCapabilityListener(id, value);
+		await this.setCapabilityValue(id, value);
 	}
 
 	// Host and token are read at write time: either may have changed in the settings since discovery.
-	async #write(key, value) {
+	async #write(capability, value) {
 		const gateway = new Gateway(this.getSetting("host"));
 		try {
 			await gateway.write(
 				this.getData().type,
-				key,
-				value,
+				capability.key,
+				gatewayValue(capability, value),
 				this.getSetting("token"),
 			);
 		} catch (err) {
