@@ -1,0 +1,52 @@
+    <!-- EMS-ESP Gateway E32 V2 (about 115 x 85 x 30 mm), seen from the front and a little above, front face at
+         (0,0)-(230,60) in its own units (2 units per mm). Front panel, left to right as on the real unit: status
+         LED, RJ45, USB-C, orange EMS bus terminal, 3.5 mm service jack, DC barrel jack, small switch. -->
+    <linearGradient id="gwTop" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="gwFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset="1" stop-color="#d9dde2"/></linearGradient>
+    <linearGradient id="gwSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d3d8de"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
+    <linearGradient id="gwTerm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a55"/><stop offset="1" stop-color="#e2502c"/></linearGradient>
+    <linearGradient id="gwMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset="1" stop-color="#aab1ba"/></linearGradient>
+    <!-- Plugs, in the gateway's units. Toward the viewer is opposite the box's depth vector, (-2, +1), so a plug's
+         body runs from its socket that way to where the cable leaves: network cable at (46,37.5), service cable at
+         (144,38.5). Short enough not to cover the neighbouring LED and terminal. Draw them after the cables so they cover the cable ends. -->
+    <linearGradient id="plugBlack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0f12"/><stop offset=".45" stop-color="#3a4049"/><stop offset="1" stop-color="#121418"/></linearGradient>
+    <linearGradient id="bootBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f6fc0"/><stop offset=".45" stop-color="#6aa6ec"/><stop offset="1" stop-color="#2a63ad"/></linearGradient>
+    <g id="gwNetworkPlug">
+      <!-- clear 8P8C body seated in the port, latch and gold contacts showing through -->
+      <rect x="44.5" y="23.5" width="23" height="18" rx="1.5" fill="#dfe7ee" stroke="#9fb0bf" stroke-width="1"/>
+      <path d="M47 26.5h18" stroke="#c8a44a" stroke-width="2" stroke-dasharray="1.4 .9"/>
+      <rect x="52" y="34" width="8" height="5" rx="1" fill="#b9c7d3"/>
+      <!-- strain-relief boot, tapering toward the viewer; its end face is where the cable leaves -->
+      <path d="M45 24H67V41L55 44H37V31Z" fill="url(#bootBlue)" stroke="#24589a" stroke-width="1" stroke-linejoin="round"/>
+      <rect x="37" y="31" width="18" height="13" rx="1.5" fill="#3b7ed0" stroke="#24589a" stroke-width="1"/>
+      <path d="M57 29L65 26.5M57 33L66 30.5M57 37L66 34.5" stroke="#24589a" stroke-width=".9" opacity=".7"/>
+    </g>
+    <g id="gwServicePlug">
+      <!-- 3.5 mm plug, a cylinder toward the viewer: moulded body, then a narrower strain relief whose end faces us -->
+      <path d="M154 33L148 36" stroke="#1a1d22" stroke-width="12.5" stroke-linecap="round"/>
+      <path d="M153.5 30L147.5 33" stroke="#4a515b" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      <path d="M148 36.5L144 38.5" stroke="#15171b" stroke-width="7.5" stroke-linecap="round"/>
+      <circle cx="144" cy="38.5" r="3.6" fill="#2a2f36"/>
+    </g>
+    <g id="gateway">
+      <!-- top and right side along one depth vector (+50, -25): the same 2:1 receding slope as the scenes it sits
+           in, so the box lies flat on its surface instead of tilting up -->
+      <path d="M6 0H230L280 -25H56Z" fill="url(#gwTop)" stroke="#cdd2d8" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M234 3L280 -21Q286 -24 286 -18V31Q286 35 282 37L236 61Z" fill="url(#gwSide)" stroke="#c3c9d0" stroke-width="1" stroke-linejoin="round"/>
+      <!-- front -->
+      <rect x="0" y="0" width="236" height="62" rx="12" fill="url(#gwFront)" stroke="#c9ced5" stroke-width="1.5"/>
+      <rect x="16" y="10" width="204" height="42" rx="6" fill="#e3e6ea" stroke="#c3c9d0" stroke-width="1.5"/>
+      <circle cx="28" cy="36" r="3.2" fill="#22c55e"/>
+      <circle cx="28" cy="36" r="7" fill="#22c55e" opacity=".25"/>
+      <rect x="40" y="18" width="32" height="27" rx="2" fill="url(#gwMetal)" stroke="#8a929c" stroke-width="1.2"/>
+      <rect x="44" y="24" width="24" height="17" fill="#1d2228"/>
+      <rect x="52" y="20" width="8" height="5" fill="#1d2228"/>
+      <rect x="84" y="31" width="20" height="7" rx="3.5" fill="#2a3038"/>
+      <rect x="114" y="16" width="24" height="18" rx="2" fill="url(#gwTerm)"/>
+      <rect x="114" y="32" width="24" height="20" rx="2" fill="url(#gwTerm)"/>
+      <circle cx="120" cy="24" r="3.6" fill="#b9bec5" stroke="#8a929c"/><circle cx="132" cy="24" r="3.6" fill="#b9bec5" stroke="#8a929c"/>
+      <rect x="116.5" y="38" width="7" height="9" fill="#9e2d14"/><rect x="128.5" y="38" width="7" height="9" fill="#9e2d14"/>
+      <circle cx="154" cy="33" r="6.5" fill="#20252b"/><circle cx="154" cy="33" r="2.4" fill="#5b636d"/>
+      <rect x="170" y="20" width="22" height="25" rx="2" fill="#1f2328"/><circle cx="181" cy="32.5" r="5.5" fill="#3a4048"/>
+      <rect x="198" y="34" width="12" height="7" rx="1.5" fill="#c9ced5" stroke="#9aa1aa"/>
+    </g>
