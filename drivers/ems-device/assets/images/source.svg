@@ -17,7 +17,8 @@
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
     <!-- EMS-ESP Gateway E32 V2 (about 115 x 85 x 30 mm), seen from the front and a little above, front face at
          (0,0)-(230,60) in its own units (2 units per mm). Front panel, left to right as on the real unit: status
-         LED, RJ45, USB-C, orange EMS bus terminal, 3.5 mm service jack, DC barrel jack, small switch. -->
+         LED, RJ45, USB-C, orange EMS bus terminal, 3.5 mm service jack, DC barrel jack (5.5/2.1 mm),
+         3-pin JST ZH sensor connector (order from the BBQKees wiki, "Connecting a Gateway E32 V2"). -->
     <linearGradient id="gwTop" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
     <linearGradient id="gwFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset="1" stop-color="#d9dde2"/></linearGradient>
     <linearGradient id="gwSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d3d8de"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
@@ -45,6 +46,14 @@
       <path d="M148 36.5L144 38.5" stroke="#15171b" stroke-width="7.5" stroke-linecap="round"/>
       <circle cx="144" cy="38.5" r="3.6" fill="#2a2f36"/>
     </g>
+    <g id="gwPowerPlug">
+      <!-- DC barrel plug for the 12 V adapter BBQKees recommends next to the service cable (the gateway then stays up
+           when the heat pump restarts): 9 mm body, then a strain relief; the cable leaves at (162,42) -->
+      <path d="M181 32.5L169 38.5" stroke="#1a1d22" stroke-width="17" stroke-linecap="round"/>
+      <path d="M180 28.5L168.5 34.3" stroke="#4a515b" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M169 39L162 42.2" stroke="#15171b" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="162" cy="42.2" r="4.6" fill="#2a2f36"/>
+    </g>
     <g id="gateway">
       <!-- top and right side along one depth vector (+50, -25): the same 2:1 receding slope as the scenes it sits
            in, so the box lies flat on its surface instead of tilting up -->
@@ -65,7 +74,8 @@
       <rect x="116.5" y="38" width="7" height="9" fill="#9e2d14"/><rect x="128.5" y="38" width="7" height="9" fill="#9e2d14"/>
       <circle cx="154" cy="33" r="6.5" fill="#20252b"/><circle cx="154" cy="33" r="2.4" fill="#5b636d"/>
       <rect x="170" y="20" width="22" height="25" rx="2" fill="#1f2328"/><circle cx="181" cy="32.5" r="5.5" fill="#3a4048"/>
-      <rect x="198" y="34" width="12" height="7" rx="1.5" fill="#c9ced5" stroke="#9aa1aa"/>
+      <rect x="198" y="31" width="14" height="9" rx="1" fill="#f1e9d6" stroke="#b9ad92" stroke-width="1"/>
+      <path d="M201.5 35.5h1.6M204.2 35.5h1.6M206.9 35.5h1.6" stroke="#6e6553" stroke-width="2.2"/>
     </g>
   </defs>
   <rect width="1000" height="1000" fill="#fff"/>
@@ -95,11 +105,12 @@
   <use href="#gateway" transform="translate(639.8 299.3) scale(0.9000)"/>
   <path d="M269.9 367.2C263.9 529.2 254.7 556.7 470.7 556.7S773.4 496.0 769.4 334.0" fill="none" stroke="#15171b" stroke-width="7.2" stroke-linecap="round"/>
   <path d="M681.2 333.1C679.2 358.3 681.2 344.7 681.2 363.1C681.2 575.1 735.2 755.1 753.2 2106.0" fill="none" stroke="#3d7fd1" stroke-width="10.8" stroke-linecap="round"/>
+  <path d="M785.6 337.3C784.6 355.3 787.6 348.3 787.6 363.1C789.6 629.1 857.6 791.1 893.6 2106.0" fill="none" stroke="#202328" stroke-width="6.3" stroke-linecap="round"/>
   <path d="M288.0 358.2L277.4 363.5L269.9 367.2" stroke="#6b7380" stroke-width="18.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   <path d="M288.0 358.2L277.4 363.5" stroke="#1a1d22" stroke-width="14.4" stroke-linecap="round"/>
   <path d="M277.4 363.5L269.9 367.2" stroke="#15171b" stroke-width="9.0" stroke-linecap="round"/>
   <circle cx="269.9" cy="367.2" r="4.5" fill="#2a2f36"/>
-  <use href="#gwNetworkPlug" transform="translate(639.8 299.3) scale(0.9000)"/><use href="#gwServicePlug" transform="translate(639.8 299.3) scale(0.9000)"/>
+  <use href="#gwNetworkPlug" transform="translate(639.8 299.3) scale(0.9000)"/><use href="#gwServicePlug" transform="translate(639.8 299.3) scale(0.9000)"/><use href="#gwPowerPlug" transform="translate(639.8 299.3) scale(0.9000)"/>
   <circle cx="665.0" cy="331.7" r="7.2" fill="#22c55e" opacity=".3" filter="url(#soft)"/>
   <rect y="720" width="1000" height="280" fill="url(#fade)"/>
 </svg>

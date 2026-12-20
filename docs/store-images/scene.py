@@ -2,7 +2,8 @@
 
 Coordinates: x right along the wall, y height above the floor, z out of the wall toward the viewer (all mm).
 Projection: cabinet-style oblique, depth at a 2:1 slope (26.6 deg) foreshortened to 0.33 -- the same depth vector the
-gateway symbol uses, (+50, -25) gateway units for its 85 mm. Sizes: EMS-ESP Gateway E32 V2 118 x 31 x 85, indoor unit
+gateway symbol uses, (+50, -25) gateway units for its 85 mm. Sizes: EMS-ESP Gateway E32 V2 118 x 31 x 85 (powered by the service jack plus,
+as BBQKees recommends for uptime, a 12 V adapter on the barrel jack), indoor unit
 600 x 950 x 400 hanging 900 above the floor, shelf 420 x 18 x 200 with its top at 1000.
 
 Run: python3 docs/store-images/scene.py docs/store-images/gateway.svgfrag <dir> -- writes app-image.svg and
@@ -81,7 +82,7 @@ def scene(v, white):
     j = v.p(*JACK, u["z"])
     body_end = (j[0] + 20 * plug_dir[0], j[1] + 20 * plug_dir[1])
     relief_end = (j[0] + 34 * plug_dir[0], j[1] + 34 * plug_dir[1])
-    sp, np_ = gu(144, 38.5), gu(46, 37.5)
+    sp, np_, pp = gu(144, 38.5), gu(46, 37.5), gu(162, 42.2)
     sag = v.p(640, 905, 300)
     cw = 4 * v.s
     o.append(f'<path d="M{relief_end[0]:.1f} {relief_end[1]:.1f}C{relief_end[0]-6:.1f} {relief_end[1]+90*v.s:.1f} {sag[0]-120*v.s:.1f} {sag[1]:.1f} {sag[0]:.1f} {sag[1]:.1f}'
@@ -89,12 +90,16 @@ def scene(v, white):
     edge = (np_[0], v.p(0, sh["y1"], sh["z"])[1])    # shelf's front edge, straight below the plug
     o.append(f'<path d="M{np_[0]:.1f} {np_[1]:.1f}C{np_[0]-2:.1f} {np_[1]+14*v.s:.1f} {edge[0]:.1f} {edge[1]-8*v.s:.1f} {edge[0]:.1f} {edge[1]+4:.1f}'
              f'C{edge[0]:.1f} {edge[1]+120*v.s:.1f} {edge[0]+30*v.s:.1f} {edge[1]+220*v.s:.1f} {edge[0]+40*v.s:.1f} {v.p(0, 0)[1]:.1f}" fill="none" stroke="#3d7fd1" stroke-width="{6*v.s:.1f}" stroke-linecap="round"/>')
+    # 12 V adapter cable: off the shelf edge and down out of the picture, toward a wall socket below
+    pe = (pp[0], v.p(0, sh["y1"], sh["z"])[1])
+    o.append(f'<path d="M{pp[0]:.1f} {pp[1]:.1f}C{pp[0]-1:.1f} {pp[1]+10*v.s:.1f} {pe[0]+2:.1f} {pe[1]-6*v.s:.1f} {pe[0]+2:.1f} {pe[1]+4:.1f}'
+             f'C{pe[0]+4:.1f} {pe[1]+150*v.s:.1f} {pe[0]+40*v.s:.1f} {pe[1]+240*v.s:.1f} {pe[0]+60*v.s:.1f} {v.p(0, 0)[1]:.1f}" fill="none" stroke="#202328" stroke-width="{3.5*v.s:.1f}" stroke-linecap="round"/>')
     # unit-side plug: 8 mm body 20 mm long, then a 5 mm strain relief, light rim against the black panel
     o.append(f'<path d="M{j[0]:.1f} {j[1]:.1f}L{body_end[0]:.1f} {body_end[1]:.1f}L{relief_end[0]:.1f} {relief_end[1]:.1f}" stroke="#6b7380" stroke-width="{10*v.s:.1f}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
     o.append(f'<path d="M{j[0]:.1f} {j[1]:.1f}L{body_end[0]:.1f} {body_end[1]:.1f}" stroke="#1a1d22" stroke-width="{8*v.s:.1f}" stroke-linecap="round"/>')
     o.append(f'<path d="M{body_end[0]:.1f} {body_end[1]:.1f}L{relief_end[0]:.1f} {relief_end[1]:.1f}" stroke="#15171b" stroke-width="{5*v.s:.1f}" stroke-linecap="round"/>')
     o.append(f'<circle cx="{relief_end[0]:.1f}" cy="{relief_end[1]:.1f}" r="{2.5*v.s:.1f}" fill="#2a2f36"/>')
-    o.append(f'<use href="#gwNetworkPlug" transform="{tf}"/><use href="#gwServicePlug" transform="{tf}"/>')
+    o.append(f'<use href="#gwNetworkPlug" transform="{tf}"/><use href="#gwServicePlug" transform="{tf}"/><use href="#gwPowerPlug" transform="{tf}"/>')
     led = gu(28, 36)
     o.append(f'<circle cx="{led[0]:.1f}" cy="{led[1]:.1f}" r="{4*v.s:.1f}" fill="#22c55e" opacity=".3" filter="url(#soft)"/>')
     return "\n  ".join(o)
