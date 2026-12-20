@@ -11,6 +11,27 @@
     <linearGradient id="gwSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d3d8de"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient>
     <linearGradient id="gwTerm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a55"/><stop offset="1" stop-color="#e2502c"/></linearGradient>
     <linearGradient id="gwMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ea"/><stop offset="1" stop-color="#aab1ba"/></linearGradient>
+    <!-- Plugs, in the gateway's units. Toward the viewer is down-left on screen (opposite the box's depth vector), so
+         a plug's body runs from the socket down-left to where its cable leaves: network cable at (49,58), service
+         cable at (146,53). Draw them after the cables so they cover the cable ends. -->
+    <linearGradient id="plugBlack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0f12"/><stop offset=".45" stop-color="#3a4049"/><stop offset="1" stop-color="#121418"/></linearGradient>
+    <linearGradient id="bootBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f6fc0"/><stop offset=".45" stop-color="#6aa6ec"/><stop offset="1" stop-color="#2a63ad"/></linearGradient>
+    <g id="gwNetworkPlug">
+      <!-- clear 8P8C body seated in the port, latch and gold contacts showing through -->
+      <rect x="44.5" y="23.5" width="23" height="18" rx="1.5" fill="#dfe7ee" stroke="#9fb0bf" stroke-width="1"/>
+      <path d="M47 26.5h18" stroke="#c8a44a" stroke-width="2" stroke-dasharray="1.4 .9"/>
+      <rect x="52" y="34" width="8" height="5" rx="1" fill="#b9c7d3"/>
+      <!-- strain-relief boot, tapering toward the cable -->
+      <path d="M45 41.5H67L61 56Q60 58 58 58H42Q40 58 40.6 56Z" fill="url(#bootBlue)" stroke="#24589a" stroke-width="1"/>
+      <path d="M44 46H63M43 50H62M42 54H60" stroke="#24589a" stroke-width=".9" opacity=".7"/>
+    </g>
+    <g id="gwServicePlug">
+      <!-- 3.5 mm plug, a cylinder toward the viewer: moulded body, then a narrower strain relief whose end faces us -->
+      <path d="M154 33L148.5 45.5" stroke="#1a1d22" stroke-width="13" stroke-linecap="round"/>
+      <path d="M152.5 31L147.5 43" stroke="#4a515b" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      <path d="M148.5 46L145.5 53" stroke="#15171b" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="145.5" cy="53" r="4" fill="#2a2f36"/>
+    </g>
     <g id="gateway">
       <!-- top and right side, along one depth direction (+44, -92) from the front's corners -->
       <path d="M14 0H222Q236 0 242 -12L274 -80Q280 -92 266 -92H58Q44 -92 38 -80L6 -12Q0 0 14 0Z" fill="url(#gwTop)" stroke="#cdd2d8" stroke-width="1.5"/>
@@ -59,22 +80,26 @@
   <path d="M330 440H690" stroke="#dfe3e8" stroke-width="2"/>
   <!-- control panel: display, buttons and the service jack at its right end -->
   <rect x="350" y="462" width="320" height="104" rx="14" fill="url(#panel)"/>
-  <rect x="452" y="484" width="118" height="54" rx="6" fill="url(#lcd)"/>
+  <rect x="452" y="484" width="106" height="54" rx="6" fill="url(#lcd)"/>
   <rect x="368" y="480" width="34" height="34" rx="5" fill="none" stroke="#596170" stroke-width="2"/>
   <circle cx="425" cy="496" r="13" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
   <circle cx="425" cy="538" r="13" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
-  <circle cx="597" cy="511" r="15" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
-  <circle cx="632" cy="492" r="12" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
-  <circle cx="632" cy="532" r="12" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
-  <rect x="652" y="500" width="14" height="24" rx="3" fill="#0b0c0f" stroke="#4a515c" stroke-width="1.5"/>
+  <circle cx="584" cy="511" r="15" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="618" cy="492" r="12" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="618" cy="532" r="12" fill="#0e1014" stroke="#4a515c" stroke-width="2"/>
+  <circle cx="652" cy="512" r="5" fill="#0b0c0f" stroke="#4a515c" stroke-width="1.5"/>
 
   <!-- EMS-ESP gateway in front, nearer than the unit -->
   <ellipse cx="215" cy="905" rx="185" ry="16" fill="#000" opacity=".14" filter="url(#shadow)"/>
   <use href="#gateway" transform="translate(50 830) scale(1.1)"/>
 
-  <!-- service cable: from the gateway's 3.5 mm jack, round in front, up into the unit's service jack -->
-  <path d="M219 866L223 892" stroke="#15171b" stroke-width="11" stroke-linecap="round"/>
-  <path d="M223 892C228 960 340 978 480 966C650 950 760 905 776 805C792 705 742 600 704 548C694 534 684 520 676 514"
-        fill="none" stroke="#15171b" stroke-width="7" stroke-linecap="round"/>
-  <path d="M664 512L680 516" stroke="#15171b" stroke-width="12" stroke-linecap="round"/>
+  <!-- service cable from the gateway's 3.5 mm jack, down in front, up to the unit's service jack -->
+  <path d="M210 888C206 940 260 966 360 958C500 945 612 860 640 760C660 680 650 590 636 521" fill="none" stroke="#15171b" stroke-width="7" stroke-linecap="round"/>
+  <!-- plugs over the cable ends; at the unit, toward the viewer is down-left -->
+  <path d="M652 512L642 517M642 517.5L636 520.5" stroke="#6b7380" stroke-width="17" stroke-linecap="round"/>
+  <path d="M652 512L642 517" stroke="#1a1d22" stroke-width="14" stroke-linecap="round"/>
+  <path d="M651 509L642 513.5" stroke="#4a515b" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+  <path d="M642 517.5L636 520.5" stroke="#15171b" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="636" cy="520.5" r="4.5" fill="#2a2f36"/>
+  <use href="#gwServicePlug" transform="translate(50 830) scale(1.1)"/>
 </svg>
