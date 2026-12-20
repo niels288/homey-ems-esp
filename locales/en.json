@@ -39,6 +39,7 @@
 		"flow": "Flow",
 		"return": "Return",
 		"target_flow": "target",
-		"compressor_off": "off"
+		"compressor_off": "off",
+		"defrost": "defrosting"
 	}
 }

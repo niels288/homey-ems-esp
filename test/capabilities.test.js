@@ -7,6 +7,7 @@ const {
 	isDiscovered,
 	isSetting,
 	gatewayValue,
+	defrostCapabilities,
 } = require("../lib/capabilities");
 
 // EnviLine + RC300; see fixtures/README.md for how these were captured.
@@ -238,4 +239,38 @@ test("aux heater switches are settings; settings off the allowlist and on the wr
 		null,
 	);
 	assert.ok(!isSetting("measure_temperature.hc1_seltemp"));
+});
+
+test("defrosting is recognised by the activity's position, in every gateway language", () => {
+	const english = entities.boiler.hpactivity;
+	const dutch = {
+		...english,
+		enum: [
+			"uit",
+			"verwarmen",
+			"koelen",
+			"warm water",
+			"zwembad",
+			"zwembadverwarming",
+			"ontdooien",
+			"compressor alarm",
+		],
+	};
+	for (const [meta, word] of [
+		[english, "defrost"],
+		[dutch, "ontdooien"],
+	]) {
+		const [defrosting] = defrostCapabilities({ hpactivity: meta });
+		assert.equal(defrosting.id, "ems_boolean.defrosting");
+		assert.ok(isDiscovered(defrosting.id) && !isSetting(defrosting.id));
+		assert.equal(homeyValue(defrosting, word), true);
+		assert.equal(homeyValue(defrosting, meta.enum[1]), false);
+		assert.equal(homeyValue(defrosting, undefined), null);
+	}
+});
+
+test("no defrost reading without an activity, or with an activity list the app does not know", () => {
+	assert.deepEqual(defrostCapabilities({}), []);
+	const shorter = { ...entities.boiler.hpactivity, enum: ["off", "heating"] };
+	assert.deepEqual(defrostCapabilities({ hpactivity: shorter }), []);
 });

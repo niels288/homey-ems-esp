@@ -32,7 +32,19 @@
   .fan { transform-origin: 0 0; transform-box: view-box; }
   .on .fan { animation: spin 1.6s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .on .fan { animation: none; } }
+  /* Defrosting: the compressor runs in reverse and the fan stands still while the ice on the unit melts off. */
+  .snow { display: none; fill: #eef5fd; stroke: #9cc3ea; stroke-width: 3; transform-box: fill-box; transform-origin: 50% 100%; animation: melt 6s ease-in infinite; }
+  .drop { display: none; fill: #3b82f6; animation: drip 1.5s ease-in infinite; }
+  .drop:nth-of-type(2) { animation-delay: 0.5s; }
+  .drop:nth-of-type(3) { animation-delay: 1s; }
+  .defrost .snow, .defrost .drop { display: inline; }
+  .defrost .fan { animation: none; }
+  @keyframes melt { 0%, 10% { transform: scaleY(1); } 85%, 100% { transform: scaleY(0.2); } }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .on .fan, .snow, .drop { animation: none; }
+    .snow { transform: scaleY(0.6); }
+  }
 </style>
 </head>
 <body class="homey-widget-full">
@@ -60,8 +72,15 @@
   <text class="value" x="176" y="198" text-anchor="end" data-text="outdoor" />
 
   <!-- outdoor unit -->
-  <g data-on="compressor">
+  <g class="outdoor" data-on="compressor">
     <rect class="box" x="20" y="250" width="225" height="235" rx="18" />
+    <!-- ice on the unit, only while it defrosts: it melts away and the water runs down the front -->
+    <path class="snow" d="M24 252C22 236 40 228 56 236C68 222 94 224 104 236C118 222 146 224 156 236C170 222 198 224 208 236C224 226 246 234 242 252Z" />
+    <g>
+      <path class="drop" d="M110 258c-4 6-5 9-5 11a5 5 0 0 0 10 0c0-2-1-5-5-11z" />
+      <path class="drop" d="M160 258c-4 6-5 9-5 11a5 5 0 0 0 10 0c0-2-1-5-5-11z" />
+      <path class="drop" d="M210 258c-4 6-5 9-5 11a5 5 0 0 0 10 0c0-2-1-5-5-11z" />
+    </g>
     <rect x="36" y="280" width="34" height="160" rx="6" fill="#dbe7fb" stroke="#3b82f6" stroke-width="3" />
     <circle class="ink" cx="150" cy="365" r="58" />
     <!-- three equal blades at 120°, turning about the hub -->
@@ -164,6 +183,8 @@
     }
     const compressor = document.querySelector('[data-text="compressor"]');
     if (!on.compressor) compressor.textContent = labels.compressor_off;
+    if (on.defrost) compressor.textContent = labels.defrost;
+    document.querySelector(".outdoor").classList.toggle("defrost", on.defrost);
     if (text.targetFlow) {
       document.querySelector('[data-text="targetFlow"]').textContent = `${labels.target_flow} ${text.targetFlow}`;
     }

@@ -58,6 +58,26 @@ test("readings take values from /values, keyed like the entities", async (t) => 
 	]);
 });
 
+test("discovery adds the defrost reading, which takes its value from the activity", async (t) => {
+	const values = require("./fixtures/boiler-values.json");
+	t.mock.method(
+		globalThis,
+		"fetch",
+		answering({
+			"/api/boiler/entities": require("./fixtures/boiler-entities.json"),
+			"/api/boiler/values": { ...values, hpactivity: "defrost" },
+		}),
+	);
+	const gateway = new Gateway("gw");
+	const defrosting = (await gateway.discover("boiler")).find(
+		({ id }) => id === "ems_boolean.defrosting",
+	);
+	assert.ok(defrosting);
+	assert.deepEqual(await gateway.readings("boiler", [defrosting]), [
+		{ id: "ems_boolean.defrosting", value: true },
+	]);
+});
+
 test("emsDevices lists each EMS device type once, as the API addresses them by type", async (t) => {
 	t.mock.method(
 		globalThis,
