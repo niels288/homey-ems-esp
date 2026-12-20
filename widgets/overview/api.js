@@ -15,6 +15,7 @@ const LABELS = [
 	"return",
 	"target_flow",
 	"compressor_off",
+	"defrost",
 ];
 
 module.exports = {

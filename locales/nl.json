@@ -39,6 +39,7 @@
 		"flow": "Aanvoer",
 		"return": "Retour",
 		"target_flow": "streef",
-		"compressor_off": "uit"
+		"compressor_off": "uit",
+		"defrost": "ontdooien"
 	}
 }

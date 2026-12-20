@@ -11,4 +11,5 @@
 | **Hidden value** | An entity the user chose not to show; its key is kept in the device store, and discovery skips it (ADR 0002). |
 | **COP** | Coefficient of performance: heat supplied ÷ electricity consumed (aux heater included), from the gateway's own counters (ADR 0003). |
 | **Setting** | A writeable entity Homey may change, from an allowlist per device type (`SETTINGS` in `lib/capabilities.js`): a **switch** (on/off), a **setpoint** (number within the app's own limits) or a **mode** (picker over the gateway's enum). Needs the gateway's access token (ADR 0004, 0006). |
+| **Defrosting** | Derived on/off reading: the heat pump's `hpactivity` at its defrost position (the 7th), compared by position because the gateway names it in its own language. |
 | **Overview** | The dashboard widget drawing the installation with live values, from the devices' capabilities (ADR 0005). |

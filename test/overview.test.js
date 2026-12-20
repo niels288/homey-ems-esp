@@ -42,6 +42,7 @@ test("the overview formats the installation's values in Homey's language", () =>
 		element: false,
 		toCylinder: true,
 		charging: true,
+		defrost: false,
 	});
 	assert.equal(overview({ boiler, thermostat }, "en").text.outdoor, "8.8 °C");
 });
@@ -77,4 +78,9 @@ test("compressor power decides whether the compressor runs; the flag only withou
 		overview({ boiler: { "ems_boolean.hpcompon": true } }, "nl").on.compressor,
 		true,
 	);
+});
+
+test("the overview shows the outdoor unit defrosting", () => {
+	const defrosting = { ...boiler, "ems_boolean.defrosting": true };
+	assert.equal(overview({ boiler: defrosting }, "nl").on.defrost, true);
 });
