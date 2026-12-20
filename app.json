@@ -18,6 +18,40 @@
   "category": [
     "climate"
   ],
+  "tags": {
+    "en": [
+      "EMS-ESP",
+      "EMS",
+      "heat pump",
+      "boiler",
+      "thermostat",
+      "Bosch",
+      "Buderus",
+      "Nefit",
+      "Junkers",
+      "Worcester",
+      "BBQKees",
+      "hot water",
+      "energy",
+      "COP"
+    ],
+    "nl": [
+      "EMS-ESP",
+      "EMS",
+      "warmtepomp",
+      "cv-ketel",
+      "thermostaat",
+      "Bosch",
+      "Buderus",
+      "Nefit",
+      "Junkers",
+      "Worcester",
+      "BBQKees",
+      "warm water",
+      "energie",
+      "COP"
+    ]
+  },
   "permissions": [],
   "brandColor": "#1F6FEB",
   "images": {

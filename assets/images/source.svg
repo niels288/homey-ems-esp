@@ -1,44 +1,103 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700">
-  <title>EMS-ESP heat pump and gateway</title>
+  <title>A house on a winter evening with its heat pump outside</title>
+  <!-- A winter evening: a house with warm windows, its heat pump running outside in the snow. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2f80ff"/><stop offset="1" stop-color="#0b3d91"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16244a"/><stop offset=".55" stop-color="#3a4f86"/><stop offset=".85" stop-color="#b7889a"/><stop offset="1" stop-color="#e9b48d"/>
     </linearGradient>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ec"/>
-    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3fb"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a4a45"/><stop offset="1" stop-color="#433733"/></linearGradient>
+    <linearGradient id="wallSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a302d"/><stop offset="1" stop-color="#2c2422"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d36"/><stop offset="1" stop-color="#1c1e25"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffd28a"/><stop offset=".6" stop-color="#f6a85a"/><stop offset="1" stop-color="#c76f34"/></radialGradient>
+    <radialGradient id="spill" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="unitFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f8"/><stop offset="1" stop-color="#cfd6df"/></linearGradient>
+    <linearGradient id="unitSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c2cd"/><stop offset="1" stop-color="#9ea8b5"/></linearGradient>
+    <radialGradient id="moon" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e9e2c9"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="steam" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
   </defs>
-  <rect width="1000" height="700" fill="url(#bg)"/>
-  <circle cx="820" cy="120" r="260" fill="#fff" opacity=".06"/>
-  <circle cx="150" cy="640" r="220" fill="#fff" opacity=".05"/>
-  <!-- heat pump -->
-  <g transform="translate(140 230)">
-    <rect x="30" y="300" width="40" height="40" rx="4" fill="#9fb3cc"/>
-    <rect x="380" y="300" width="40" height="40" rx="4" fill="#9fb3cc"/>
-    <rect width="450" height="310" rx="24" fill="url(#body)"/>
-    <circle cx="170" cy="155" r="118" fill="#1c232b"/>
-    <g fill="#5d6a78" transform="translate(170 155)">
-      <path id="b" d="M0-8C24-42 72-90 90-72 105-57 54-18 7 0z"/>
-      <use href="#b" transform="rotate(90)"/><use href="#b" transform="rotate(180)"/><use href="#b" transform="rotate(270)"/>
-      <circle r="20" fill="#7b8896"/>
-    </g>
-    <circle cx="170" cy="155" r="118" fill="none" stroke="#c5ccd4" stroke-width="10"/>
-    <g stroke="#b5bec8" stroke-width="8" stroke-linecap="round">
-      <path d="M330 70H410M330 110H410M330 150H410M330 190H410M330 230H410"/>
-    </g>
+
+  <rect width="1000" height="700" fill="url(#sky)"/>
+  <!-- stars and moon -->
+  <g fill="#fff">
+    <circle cx="80" cy="60" r="1.8"/><circle cx="170" cy="120" r="1.4"/><circle cx="260" cy="40" r="2"/><circle cx="390" cy="90" r="1.3"/>
+    <circle cx="520" cy="30" r="1.6"/><circle cx="610" cy="110" r="1.2"/><circle cx="930" cy="50" r="1.7"/><circle cx="860" cy="140" r="1.3"/>
+    <circle cx="330" cy="170" r="1.1"/><circle cx="40" cy="190" r="1.3"/>
   </g>
-  <!-- bus line to gateway -->
-  <path d="M590 400C660 400 650 300 720 300" fill="none" stroke="#9cc4ff" stroke-width="10" stroke-dasharray="4 18" stroke-linecap="round"/>
-  <!-- gateway -->
-  <g transform="translate(720 220)">
-    <rect width="170" height="160" rx="20" fill="#fff"/>
-    <rect x="22" y="22" width="126" height="70" rx="8" fill="#e8f0fe"/>
-    <path d="M85 34c10 13 16 21 16 31a16 16 0 0 1-32 0c0-7 3-11 7-15 0 6 3 10 7 10-3-10 0-18 2-26z" fill="#1F6FEB"/>
-    <circle cx="45" cy="125" r="9" fill="#2ecc71"/><circle cx="75" cy="125" r="9" fill="#ffb020"/>
-    <rect x="98" y="118" width="50" height="14" rx="7" fill="#c8d3e0"/>
+  <circle cx="790" cy="110" r="46" fill="url(#moon)"/>
+  <circle cx="790" cy="110" r="70" fill="#fffbe6" opacity=".12" filter="url(#soft)"/>
+
+  <!-- distant trees -->
+  <g fill="#24305a" opacity=".85">
+    <path d="M0 470L40 380L80 470Z"/><path d="M50 480L100 360L150 480Z"/><path d="M880 470L925 370L970 470Z"/><path d="M930 480L975 390L1020 480Z"/>
   </g>
-  <!-- wifi arcs -->
-  <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" transform="translate(805 190)">
-    <path d="M-30-10a42 42 0 0 1 60 0" opacity=".9"/><path d="M-55-35a78 78 0 0 1 110 0" opacity=".6"/><path d="M-80-60a114 114 0 0 1 160 0" opacity=".35"/>
+
+  <!-- snow field -->
+  <path d="M0 520C180 490 360 500 520 512C700 526 860 500 1000 508V700H0Z" fill="url(#snow)"/>
+
+  <!-- house at one scale, about 70 px per metre: a 5.5 m gable, 2.8 m to the eaves, side wall 2.1 m deep in
+       oblique view (+145, -40). Door 0.9 x 2.1 m, living-room window 2.4 x 1.3 m from 0.8 m up. -->
+  <path d="M715 364L860 324V520L715 560Z" fill="url(#wallSide)"/>
+  <path d="M330 560V364L522 231L715 364V560Z" fill="url(#wall)"/>
+  <!-- roof: the near gable edge, then the plane running back along the ridge -->
+  <path d="M735 378L522 216L667 176L880 338Z" fill="#2c2f39"/>
+  <path d="M308 380L522 214L736 380L726 390L522 232L318 390Z" fill="url(#roof)"/>
+  <path d="M522 214L667 174L882 336L872 344L667 186L528 224Z" fill="#f4f7fc"/>
+  <path d="M308 380L522 214L530 222L318 390Z" fill="#f4f7fc"/>
+  <!-- chimney on the far roof plane -->
+  <path d="M770 205H796V262L770 248Z" fill="#3b302c"/><path d="M767 200H799V208H767Z" fill="#f4f7fc"/>
+
+  <!-- warm light on the snow below the window -->
+  <ellipse cx="555" cy="584" rx="130" ry="26" fill="url(#spill)"/>
+  <!-- living-room window: 168 x 91 px, frame and mullions -->
+  <rect x="470" y="413" width="168" height="91" rx="3" fill="url(#glow)"/>
+  <path d="M526 413V504M582 413V504" stroke="#2f2522" stroke-width="5"/>
+  <rect x="470" y="413" width="168" height="91" rx="3" fill="none" stroke="#2f2522" stroke-width="7"/>
+  <rect x="464" y="503" width="180" height="6" fill="#d9dde3"/>
+  <!-- inside: a floor lamp and a plant against the light -->
+  <path d="M498 500V466M490 466H506L502 456H494Z" fill="#7a4a2a" stroke="#7a4a2a" stroke-width="2.5" opacity=".6"/>
+  <path d="M612 500c0-12-8-18-6-26 6 5 8 11 7 18 1-7 6-12 11-13-1 8-5 14-8 21z" fill="#5b5a33" opacity=".55"/>
+  <!-- door: 63 x 147 px, with its small window and handle -->
+  <rect x="368" y="413" width="63" height="147" rx="2" fill="#2a211f"/>
+  <rect x="380" y="425" width="39" height="34" rx="2" fill="url(#glow)" opacity=".85"/>
+  <circle cx="423" cy="492" r="3" fill="#d6a45c"/>
+  <rect x="362" y="408" width="75" height="6" fill="#d9dde3"/>
+  <!-- attic window, 0.6 m -->
+  <circle cx="522" cy="300" r="21" fill="url(#glow)" stroke="#2f2522" stroke-width="6"/>
+  <!-- window in the side wall, following its slope -->
+  <path d="M751 403L824 383V474L751 494Z" fill="url(#glow)" opacity=".9"/>
+  <path d="M751 403L824 383V474L751 494Z M787 393V484" fill="none" stroke="#231c1a" stroke-width="5"/>
+
+  <!-- the heat pump outside, nearer than the house: about 1.0 x 0.85 m, on its feet, pipes into the wall -->
+  <path d="M262 556C290 556 300 540 318 540H330" fill="none" stroke="#2b2522" stroke-width="8" stroke-linecap="round"/>
+  <path d="M262 574C294 574 304 556 322 556H330" fill="none" stroke="#2b2522" stroke-width="6" stroke-linecap="round"/>
+  <path d="M164 620V650M250 620V650" stroke="#444c58" stroke-width="8" stroke-linecap="round"/>
+  <path d="M258 520L288 505V610L258 625Z" fill="url(#unitSide)"/>
+  <path d="M146 520L176 505H288L258 520Z" fill="#e7ebf1"/>
+  <rect x="146" y="520" width="112" height="105" rx="4" fill="url(#unitFront)"/>
+  <path d="M156 534V612M164 534V612M172 534V612" stroke="#9aa4b1" stroke-width="2"/>
+  <circle cx="218" cy="572" r="35" fill="#2f3742"/>
+  <g transform="translate(218 572) scale(.68)" fill="#6b7685">
+    <path d="M0 0C-10-12-12-34-2-44C8-46 16-36 12-24C10-14 5-6 0 0Z"/>
+    <path d="M0 0C-10-12-12-34-2-44C8-46 16-36 12-24C10-14 5-6 0 0Z" transform="rotate(120)"/>
+    <path d="M0 0C-10-12-12-34-2-44C8-46 16-36 12-24C10-14 5-6 0 0Z" transform="rotate(240)"/>
   </g>
+  <g fill="none" stroke="#9aa4b1" stroke-width="2"><circle cx="218" cy="572" r="35"/><circle cx="218" cy="572" r="23"/><path d="M183 572H253M218 537V607"/></g>
+  <circle cx="218" cy="572" r="4" fill="#d7dde5"/>
+  <!-- snow on top of the unit, and its breath in the cold air -->
+  <path d="M144 522C147 513 158 510 168 514C176 506 191 507 198 514C206 506 222 506 229 514C237 507 254 509 260 519L288 505C285 499 276 497 270 501C263 496 252 497 248 503Z" fill="#f4f7fc"/>
+  <g fill="#f2f6fc" filter="url(#steam)">
+    <ellipse cx="212" cy="490" rx="22" ry="9" opacity=".45"/><ellipse cx="224" cy="470" rx="26" ry="12" opacity=".32"/>
+    <ellipse cx="210" cy="444" rx="30" ry="15" opacity=".2"/><ellipse cx="228" cy="416" rx="34" ry="16" opacity=".1"/>
+  </g>
+
+  <!-- falling snow -->
+  <g fill="#fff" opacity=".85">
+    <circle cx="120" cy="250" r="2.5"/><circle cx="230" cy="300" r="2"/><circle cx="300" cy="230" r="2.8"/><circle cx="600" cy="200" r="2.2"/>
+    <circle cx="700" cy="420" r="2"/><circle cx="860" cy="330" r="2.6"/><circle cx="930" cy="260" r="2"/><circle cx="560" cy="80" r="2"/>
+    <circle cx="420" cy="130" r="2.4"/><circle cx="30" cy="330" r="2.2"/><circle cx="960" cy="420" r="2.4"/><circle cx="350" cy="470" r="2"/>
+  </g>
+  <!-- footprints of a path to the door -->
+  <g fill="#b6c4da" opacity=".8"><ellipse cx="408" cy="582" rx="5" ry="3"/><ellipse cx="392" cy="602" rx="6" ry="3.5"/><ellipse cx="410" cy="626" rx="7" ry="4"/><ellipse cx="390" cy="652" rx="8" ry="4.5"/><ellipse cx="412" cy="682" rx="9" ry="5"/></g>
 </svg>

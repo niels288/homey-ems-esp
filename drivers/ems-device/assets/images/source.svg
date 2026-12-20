@@ -1,31 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-  <title>Heat pump outdoor unit</title>
-  <rect width="1000" height="1000" fill="#fff"/>
+  <title>Heat pump outdoor and indoor unit</title>
+  <!-- The devices this driver adds: a heat pump's outdoor unit and its indoor unit, seen from the right, on white. -->
   <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#d9dee4"/>
-    </linearGradient>
-    <radialGradient id="hole" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#3a4552"/><stop offset="1" stop-color="#1c232b"/>
-    </radialGradient>
+    <linearGradient id="oFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#dfe4ea"/></linearGradient>
+    <linearGradient id="oSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3cbd5"/><stop offset="1" stop-color="#a9b3bf"/></linearGradient>
+    <linearGradient id="oTop" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#eef1f5"/><stop offset="1" stop-color="#f8f9fb"/></linearGradient>
+    <radialGradient id="grille" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#3a4452"/><stop offset="1" stop-color="#1f252e"/></radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8896"/><stop offset="1" stop-color="#4c5664"/></linearGradient>
+    <linearGradient id="iFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6eaef"/></linearGradient>
+    <linearGradient id="iSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdd4dc"/><stop offset="1" stop-color="#b6bfca"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2733"/><stop offset="1" stop-color="#2c3946"/></linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8743f"/><stop offset=".5" stop-color="#e0a06a"/><stop offset="1" stop-color="#a5632f"/></linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dee5"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd4dc"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
   </defs>
-  <rect x="150" y="745" width="70" height="60" rx="6" fill="#8a96a3"/>
-  <rect x="780" y="745" width="70" height="60" rx="6" fill="#8a96a3"/>
-  <rect x="110" y="230" width="780" height="530" rx="36" fill="url(#body)" stroke="#aeb7c1" stroke-width="6"/>
-  <rect x="110" y="230" width="780" height="40" rx="20" fill="#e9edf1"/>
-  <circle cx="400" cy="495" r="205" fill="#c5ccd4"/>
-  <circle cx="400" cy="495" r="190" fill="url(#hole)"/>
-  <g fill="#5d6a78" transform="translate(400 495)">
-    <path id="b" d="M0-12C40-70 120-150 150-120 175-95 90-30 12 0z"/>
-    <use href="#b" transform="rotate(90)"/><use href="#b" transform="rotate(180)"/><use href="#b" transform="rotate(270)"/>
-    <circle r="34" fill="#7b8896"/>
+  <rect width="1000" height="1000" fill="#ffffff"/>
+
+  <!-- ===== indoor unit, behind on the right (depth direction +60, -30) ===== -->
+  <path d="M880 160L940 130V500L880 530Z" fill="url(#iSide)"/>
+  <path d="M640 160L700 130H940L880 160Z" fill="#f4f6f9"/>
+  <rect x="640" y="160" width="240" height="370" rx="10" fill="url(#iFront)" stroke="#c9d0d9" stroke-width="2"/>
+  <rect x="680" y="200" width="160" height="70" rx="10" fill="url(#screen)"/>
+  <path d="M702 222H770M702 238H818M702 252H748" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+  <circle cx="760" cy="340" r="34" fill="#f3f5f8" stroke="#b9c2cd" stroke-width="4"/>
+  <circle cx="760" cy="340" r="22" fill="#e9edf2"/>
+  <circle cx="742" cy="420" r="6" fill="#22c55e"/><rect x="756" y="415" width="48" height="10" rx="5" fill="#d5dbe3"/>
+  <path d="M640 500H880" stroke="#d5dbe3" stroke-width="2"/>
+  <!-- pipes below: two water, two refrigerant -->
+  <rect x="672" y="530" width="18" height="110" fill="url(#white)"/>
+  <rect x="712" y="530" width="18" height="110" fill="url(#white)"/>
+  <rect x="790" y="530" width="14" height="110" fill="url(#copper)"/>
+  <rect x="822" y="530" width="11" height="110" fill="url(#copper)"/>
+  <g fill="#9aa4b1"><rect x="668" y="560" width="26" height="8" rx="2"/><rect x="708" y="560" width="26" height="8" rx="2"/><rect x="786" y="560" width="22" height="8" rx="2"/><rect x="818" y="560" width="19" height="8" rx="2"/></g>
+
+  <!-- ===== outdoor unit, in front on the left (depth direction +150, -75) ===== -->
+  <ellipse cx="420" cy="868" rx="330" ry="28" fill="#000" opacity=".12" filter="url(#shadow)"/>
+  <!-- feet -->
+  <path d="M120 820H600V848H120Z" fill="#59626e"/><path d="M600 820L700 770V798L600 848Z" fill="#454d58"/>
+  <!-- side with the coil's fins -->
+  <path d="M600 420L750 345V745L600 820Z" fill="url(#oSide)"/>
+  <g stroke="#8c97a4" stroke-width="2.5">
+    <path d="M622 420V798M644 409V787M666 398V776M688 387V765M710 376V754M732 365V743"/>
   </g>
-  <g stroke="#c5ccd4" stroke-width="7" fill="none">
-    <circle cx="400" cy="495" r="80"/><circle cx="400" cy="495" r="135"/>
-    <path d="M210 495H590M400 305V685"/>
+  <!-- top -->
+  <path d="M100 420L250 345H750L600 420Z" fill="url(#oTop)" stroke="#d3d9e0" stroke-width="2"/>
+  <!-- front -->
+  <rect x="100" y="420" width="500" height="400" rx="8" fill="url(#oFront)" stroke="#c7ced7" stroke-width="2"/>
+  <g stroke="#b3bcc7" stroke-width="5" stroke-linecap="round"><path d="M135 470V770M160 470V770M185 470V770"/></g>
+  <!-- fan behind its grille -->
+  <circle cx="395" cy="620" r="165" fill="#d8dee6"/>
+  <circle cx="395" cy="620" r="150" fill="url(#grille)"/>
+  <g transform="translate(395 620)">
+    <path fill="url(#blade)" d="M0 0C-26-28-34-92-8-124C18-132 44-104 36-66C30-36 14-14 0 0Z"/>
+    <path fill="url(#blade)" d="M0 0C-26-28-34-92-8-124C18-132 44-104 36-66C30-36 14-14 0 0Z" transform="rotate(120)"/>
+    <path fill="url(#blade)" d="M0 0C-26-28-34-92-8-124C18-132 44-104 36-66C30-36 14-14 0 0Z" transform="rotate(240)"/>
+    <circle r="22" fill="#2a323d" stroke="#9aa4b1" stroke-width="4"/>
   </g>
-  <g stroke="#b5bec8" stroke-width="10" stroke-linecap="round">
-    <path d="M665 330H820M665 380H820M665 430H820M665 480H820M665 530H820M665 580H820M665 630H820"/>
+  <g fill="none" stroke="#c4ccd6" stroke-width="3.5" opacity=".9">
+    <circle cx="395" cy="620" r="150"/><circle cx="395" cy="620" r="118"/><circle cx="395" cy="620" r="86"/><circle cx="395" cy="620" r="54"/>
+    <path d="M245 620H545M395 470V770M289 514L501 726M501 514L289 726"/>
   </g>
-  <rect x="660" y="680" width="80" height="36" rx="8" fill="#1F6FEB"/>
+  <!-- rating plate and service cover -->
+  <rect x="470" y="440" width="105" height="40" rx="4" fill="#eef1f5" stroke="#cbd2db" stroke-width="2"/>
+  <path d="M480 452H560M480 462H545M480 471H552" stroke="#c1c9d3" stroke-width="2"/>
+  <!-- refrigerant connections on the side, to the indoor unit -->
+  <path d="M700 700C740 700 760 680 790 650V640" fill="none" stroke="url(#copper)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M700 730C750 730 790 700 822 650V640" fill="none" stroke="url(#copper)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M686 694L714 690V740L686 744Z" fill="#7b8592"/>
 </svg>
