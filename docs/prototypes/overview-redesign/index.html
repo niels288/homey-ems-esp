@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Warmtepompoverzicht — prototype</title>
+<style>
+  :root {
+    --text: #17202b; --muted: #6b7684; --card: #ffffff; --line: #d9dee5;
+    --sky1: #e8f1fb; --sky2: #f6f9fd; --house: #fbf7f2; --roof: #efe6db; --ground: #e6e9ee;
+    --hot: #ef4444; --hot2: #f97316; --cold: #3b82f6; --ref: #8b5cf6; --ok: #16a34a; --amber: #f59e0b;
+    --chip: rgba(255,255,255,.85);
+  }
+  .dark {
+    --text: #eef2f7; --muted: #9aa5b4; --card: #1c2430; --line: #344052;
+    --sky1: #0f1a2b; --sky2: #142033; --house: #1a2029; --roof: #232b36; --ground: #10161e;
+    --chip: rgba(28,36,48,.9);
+  }
+  body { margin: 0; background: var(--card); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--text); }
+  .muted { fill: var(--muted); }
+  .t-xs { font-size: 20px; } .t-s { font-size: 24px; } .t-m { font-size: 30px; font-weight: 600; }
+  .t-l { font-size: 44px; font-weight: 700; letter-spacing: -0.5px; } .t-xl { font-size: 72px; font-weight: 700; letter-spacing: -1.5px; }
+  .card { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+  .chip { fill: var(--chip); stroke: var(--line); stroke-width: 2; }
+
+  /* pipes: a soft base and an animated stream on top; the stream's speed follows the pump */
+  .pipe { fill: none; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; opacity: .28; }
+  .stream { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 22; animation: flow var(--speed, 1.2s) linear infinite; }
+  .hot { stroke: var(--hot); } .cold { stroke: var(--cold); } .ref { stroke: var(--ref); }
+  .off .stream { animation: none; opacity: 0; }
+  .off .pipe { opacity: .12; }
+  @keyframes flow { to { stroke-dashoffset: -24; } }
+
+  .fan { transform-box: view-box; transform-origin: 0 0; animation: spin .9s linear infinite; }
+  .defrost .fan, .idle .fan { animation: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .impeller { transform-box: view-box; transform-origin: 0 0; animation: spin 1.4s linear infinite; }
+
+  .ice { display: none; } .defrost .ice { display: inline; }
+  .ice-cap { fill: #f3f8fe; stroke: #a9cdf0; stroke-width: 3; transform-box: fill-box; transform-origin: 50% 100%; animation: melt 6s ease-in infinite; }
+  .drip { fill: #60a5fa; animation: drip 1.6s ease-in infinite; }
+  .drip:nth-of-type(2) { animation-delay: .5s; } .drip:nth-of-type(3) { animation-delay: 1.05s; }
+  @keyframes melt { 0%,10% { transform: scaleY(1); } 85%,100% { transform: scaleY(.2); } }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(34px); opacity: 0; } }
+  .snowflake { fill: #cfe3f7; animation: fall 7s linear infinite; }
+  @keyframes fall { from { transform: translateY(-40px); } to { transform: translateY(420px); } }
+
+  .glow { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: .45; } }
+  .heat { fill: none; stroke: var(--hot2); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+  .heating .heat { animation: shimmer 3s ease-in-out infinite; }
+  .heat:nth-of-type(2) { animation-delay: 1s; } .heat:nth-of-type(3) { animation-delay: 2s; }
+  @keyframes shimmer { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .55; } 100% { opacity: 0; transform: translateY(-18px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1000 770" role="img" aria-label="Warmtepompoverzicht">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+    <linearGradient id="tankfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset=".55" stop-color="#fdba74"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
+    <linearGradient id="bufferfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+    <clipPath id="tankclip"><rect x="610" y="250" width="130" height="300" rx="65"/></clipPath>
+    <clipPath id="bufferclip"><rect x="800" y="280" width="84" height="190" rx="42"/></clipPath>
+  </defs>
+
+  <!-- outside -->
+  <rect x="0" y="0" width="270" height="640" fill="url(#sky)"/>
+  <g class="snow" id="snow">
+    <circle class="snowflake" cx="40" cy="120" r="4"/><circle class="snowflake" cx="110" cy="60" r="3" style="animation-delay:-2s"/>
+    <circle class="snowflake" cx="190" cy="90" r="4" style="animation-delay:-4.5s"/><circle class="snowflake" cx="230" cy="40" r="3" style="animation-delay:-1s"/>
+    <circle class="snowflake" cx="75" cy="30" r="3" style="animation-delay:-5.5s"/>
+  </g>
+
+  <!-- house: roof, interior, floor -->
+  <path d="M262 150 L630 52 L1000 150 L1000 640 L262 640 Z" fill="var(--house)"/>
+  <path d="M248 156 L630 46 L1012 156" fill="none" stroke="var(--roof)" stroke-width="22" stroke-linejoin="round"/>
+  <rect x="262" y="150" width="16" height="490" fill="var(--line)"/>
+  <rect x="0" y="640" width="1000" height="130" fill="var(--ground)"/>
+  <rect x="278" y="640" width="722" height="56" fill="var(--house)"/>
+
+  <!-- room: the hero number in the gable -->
+  <text x="630" y="138" text-anchor="middle" class="t-xl" id="room">21,0°</text>
+  <text x="630" y="172" text-anchor="middle" class="t-xs muted" id="roomSub">kamer · doel 21,5°</text>
+
+  <!-- status chip and COP -->
+  <g id="statusChip">
+    <rect class="chip" x="18" y="18" width="226" height="54" rx="27"/>
+    <circle cx="48" cy="45" r="12" fill="var(--hot)" id="statusDot"/>
+    <text x="70" y="54" class="t-s" font-weight="600" id="status">Verwarmen</text>
+  </g>
+  <g>
+    <rect class="chip" x="800" y="18" width="182" height="54" rx="27"/>
+    <text x="824" y="54" class="t-s muted">COP</text>
+    <text x="960" y="55" text-anchor="end" class="t-m" id="cop">3,1</text>
+  </g>
+
+  <!-- outdoor temperature -->
+  <text x="135" y="200" text-anchor="middle" class="t-l" id="outdoor">−1,5°</text>
+  <text x="135" y="230" text-anchor="middle" class="t-xs muted">buiten</text>
+
+  <!-- outdoor unit -->
+  <g id="outdoorUnit">
+    <rect class="card" x="28" y="300" width="214" height="240" rx="26"/>
+    <g opacity=".5"><path d="M48 330v180M60 330v180M72 330v180" stroke="var(--line)" stroke-width="4"/></g>
+    <circle cx="160" cy="420" r="64" fill="none" stroke="var(--line)" stroke-width="6"/>
+    <g transform="translate(160 420)">
+      <g class="fan">
+        <path id="blade" fill="var(--muted)" d="M0 0C-16-14-20-44-6-56C6-60 18-50 14-34C11-20 6-10 0 0Z"/>
+        <use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+        <circle r="10" fill="var(--text)"/>
+      </g>
+    </g>
+    <g class="ice">
+      <path class="ice-cap" d="M32 304C28 284 52 276 70 286C84 270 112 272 124 286C140 270 170 272 182 286C198 274 230 280 238 304Z"/>
+      <path class="ice-cap" style="animation-delay:-1s" d="M118 360c-14-10-18-24-6-30 12 0 14 14 6 30zM196 372c-10-12-10-26 4-28 10 4 8 18-4 28z" opacity=".9"/>
+      <g><path class="drip" d="M80 306c-5 7-6 11-6 13a6 6 0 0 0 12 0c0-2-1-6-6-13z"/>
+         <path class="drip" d="M140 306c-5 7-6 11-6 13a6 6 0 0 0 12 0c0-2-1-6-6-13z"/>
+         <path class="drip" d="M206 306c-5 7-6 11-6 13a6 6 0 0 0 12 0c0-2-1-6-6-13z"/></g>
+    </g>
+    <text x="135" y="580" text-anchor="middle" class="t-m" id="power">1,8 kW</text>
+    <text x="135" y="610" text-anchor="middle" class="t-xs muted" id="powerSub">compressor</text>
+  </g>
+
+  <!-- refrigerant through the wall -->
+  <g id="refrigerant">
+    <path class="pipe ref" d="M242 360H330"/><path class="stream ref" d="M242 360H330"/>
+    <path class="pipe ref" d="M330 470H242"/><path class="stream ref" d="M330 470H242"/>
+  </g>
+
+  <!-- heating route: valve → buffer → floor → back -->
+  <g id="routeHeating">
+    <path class="pipe hot" d="M520 300V220H842V280"/><path class="stream hot" d="M520 300V220H842V280"/>
+    <path class="pipe hot" d="M884 330H960V668"/><path class="stream hot" d="M884 330H960V668"/>
+    <path class="pipe cold" d="M842 470V600H470V560"/><path class="stream cold" d="M842 470V600H470V560"/>
+  </g>
+  <!-- hot water route: valve → coil → back -->
+  <g id="routeDhw">
+    <path class="pipe hot" d="M548 330H610"/><path class="stream hot" d="M548 330H610"/>
+    <path class="pipe cold" d="M610 500H580V560"/><path class="stream cold" d="M610 500H580V560"/>
+  </g>
+
+  <!-- floor heating loop under the floor -->
+  <g id="floor">
+    <path class="pipe hot" d="M960 668H300v16H950" style="stroke-width:10"/>
+    <path class="stream hot" d="M960 668H300v16H950" style="stroke-width:5"/>
+    <g transform="translate(0 -6)">
+      <path class="heat" d="M380 630c-6-10 6-16 0-26"/><path class="heat" d="M600 630c-6-10 6-16 0-26"/><path class="heat" d="M820 630c-6-10 6-16 0-26"/>
+    </g>
+  </g>
+
+  <!-- indoor unit -->
+  <g id="indoor">
+    <rect class="card" x="330" y="250" width="230" height="310" rx="24"/>
+    <!-- condenser plate -->
+    <rect x="350" y="290" width="54" height="200" rx="10" fill="#fee2e2" stroke="var(--hot)" stroke-width="3"/>
+    <path d="M360 320h34M360 350h34M360 380h34M360 410h34M360 440h34M360 470h34" stroke="var(--hot)" stroke-width="2" opacity=".6"/>
+    <path class="pipe hot" d="M404 300H520"/><path class="stream hot" d="M404 300H520"/>
+    <!-- element -->
+    <g id="element">
+      <rect x="430" y="400" width="60" height="44" rx="12" fill="#fef3c7" stroke="var(--amber)" stroke-width="3"/>
+      <path d="M465 408l-12 16h10l-6 14 14-18h-10l4-12z" fill="var(--amber)"/>
+    </g>
+    <!-- 3-way valve -->
+    <circle cx="520" cy="300" r="16" fill="var(--card)" stroke="var(--ok)" stroke-width="4"/>
+    <path d="M520 300l10-8" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" id="valveFlag"/>
+    <!-- pump -->
+    <circle cx="470" cy="520" r="22" fill="var(--card)" stroke="var(--ok)" stroke-width="4"/>
+    <g transform="translate(470 520)"><g class="impeller"><path d="M0-12L4 0L0 12L-4 0Z M-12 0L0-4L12 0L0 4Z" fill="var(--ok)"/></g></g>
+    <path class="pipe cold" d="M470 498V490H404"/>
+    <text x="500" y="528" class="t-xs muted" id="pump">40%</text>
+  </g>
+
+  <!-- hot water tank: fill height and colour show how warm it is -->
+  <g id="tank">
+    <g clip-path="url(#tankclip)">
+      <rect x="610" y="250" width="130" height="300" fill="var(--card)"/>
+      <rect x="610" y="290" width="130" height="260" fill="url(#tankfill)" opacity=".85" id="tankLevel"/>
+      <path class="pipe hot" d="M610 330h80c20 0 20 30 0 30h-60c-20 0-20 30 0 30h60c20 0 20 30 0 30h-60c-20 0-20 30 0 30h60c20 0 20 30 0 30h-80" style="opacity:.5;stroke-width:8"/>
+    </g>
+    <rect x="610" y="250" width="130" height="300" rx="65" fill="none" stroke="var(--line)" stroke-width="3"/>
+    <text x="675" y="310" text-anchor="middle" class="t-m" id="cylinder">48°</text>
+    <text x="675" y="582" text-anchor="middle" class="t-xs muted">warm water</text>
+  </g>
+
+  <!-- buffer -->
+  <g id="buffer">
+    <g clip-path="url(#bufferclip)"><rect x="800" y="280" width="84" height="190" fill="url(#bufferfill)" opacity=".8"/></g>
+    <rect x="800" y="280" width="84" height="190" rx="42" fill="none" stroke="var(--line)" stroke-width="3"/>
+    <text x="842" y="500" text-anchor="middle" class="t-xs muted">buffer</text>
+  </g>
+
+  <!-- flow / return pills -->
+  <g>
+    <rect class="chip" x="580" y="196" width="168" height="48" rx="24"/>
+    <circle cx="604" cy="220" r="8" fill="var(--hot)"/>
+    <text x="620" y="229" class="t-s"><tspan class="muted">aanvoer </tspan><tspan font-weight="600" id="flowT">24°</tspan></text>
+  </g>
+  <g>
+    <rect class="chip" x="340" y="576" width="160" height="48" rx="24"/>
+    <circle cx="364" cy="600" r="8" fill="var(--cold)"/>
+    <text x="380" y="609" class="t-s"><tspan class="muted">retour </tspan><tspan font-weight="600" id="returnT">26°</tspan></text>
+  </g>
+  <text x="630" y="740" text-anchor="middle" class="t-xs muted">vloerverwarming</text>
+</svg>
+
+<script>
+  // Prototype only: ?state=heating|dhw|defrost|idle and ?theme=dark pick what is shown.
+  const q = new URLSearchParams(location.search);
+  const state = q.get("state") ?? "heating";
+  if (q.get("theme") === "dark") document.documentElement.classList.add("dark");
+  const svg = document.querySelector("svg");
+  svg.classList.add(state);
+  const $ = (id) => document.getElementById(id);
+  const STATES = {
+    heating: { status: "Verwarmen", dot: "var(--hot)", power: "1,8 kW", heating: true, dhw: false, snow: true },
+    dhw: { status: "Warm water", dot: "var(--hot2)", power: "2,4 kW", heating: false, dhw: true, snow: false },
+    defrost: { status: "Ontdooien", dot: "#60a5fa", power: "ontdooien", heating: false, dhw: false, snow: true },
+    idle: { status: "Stand-by", dot: "var(--muted)", power: "uit", heating: false, dhw: false, snow: false },
+  };
+  const s = STATES[state];
+  $("status").textContent = s.status;
+  $("statusDot").setAttribute("fill", s.dot);
+  $("power").textContent = s.power;
+  if (state === "defrost") $("powerSub").textContent = "ijs smelt van de unit";
+  $("routeHeating").classList.toggle("off", !s.heating);
+  $("floor").classList.toggle("off", !s.heating);
+  $("routeDhw").classList.toggle("off", !s.dhw);
+  $("refrigerant").classList.toggle("off", state === "idle");
+  $("snow").style.display = s.snow ? "" : "none";
+  $("element").style.opacity = state === "defrost" ? 1 : 0.35;
+  if (state === "defrost") $("element").classList.add("glow");
+  $("valveFlag").setAttribute("d", s.dhw ? "M520 300l12 8" : "M520 300l0-14");
+  if (state === "idle") document.querySelector(".impeller").style.animation = "none";
+  if (s.dhw) { $("cylinder").textContent = "51°"; $("tankLevel").setAttribute("y", 270); }
+  // the stream's speed follows the pump: 40 % → 1.2 s per dash
+  svg.style.setProperty("--speed", "1.2s");
+</script>
+</body>
+</html>
