@@ -2,215 +2,506 @@
 <!-- biome-ignore lint/a11y/useHtmlLang: Homey shows the widget in the user's language, English or Dutch -->
 <html>
 <head>
+<meta charset="utf-8">
 <style>
-  body { margin: 0; color: var(--homey-text-color, #1a1a1a); font-family: var(--homey-font-family, system-ui, sans-serif); }
-  svg { display: block; width: 100%; height: auto; }
-  .label { font-size: 24px; fill: currentColor; fill-opacity: 0.6; }
-  .value { font-size: 34px; font-weight: 600; fill: currentColor; }
-  .big { font-size: 44px; }
-  /* Tints of the text colour, so light and dark mode both work without Homey variables for surfaces. */
-  .box { fill: currentColor; fill-opacity: 0.06; stroke: currentColor; stroke-opacity: 0.25; stroke-width: 3; }
-  .wall { fill: currentColor; fill-opacity: 0.15; }
-  .ink { fill: none; stroke: currentColor; stroke-width: 4; }
-  .refrigerant { fill: none; stroke: currentColor; stroke-opacity: 0.45; stroke-width: 5; }
-  .hot { fill: none; stroke: #e5484d; stroke-width: 9; stroke-linejoin: round; }
-  .cold { fill: none; stroke: #3b82f6; stroke-width: 9; stroke-linejoin: round; }
-  .idle { opacity: 0.25; }
-  .control { fill: none; stroke: #9a9a96; stroke-width: 4; stroke-dasharray: 10 10; }
-  .pump circle { fill: var(--homey-background-color, #fff); stroke: currentColor; stroke-width: 4; }
-  /* A narrow dashboard column: drop the explanatory labels, enlarge the values. */
-  @media (max-width: 420px) {
-    .label { display: none; }
-    .value { font-size: 44px; }
-    .big { font-size: 54px; }
+  body { margin: 0; }
+  /* The widget draws on Homey's own background and text colours; the rest are tints that work on both. */
+  .w {
+    --text: var(--homey-text-color, #17202b); --muted: #6b7684; --card: var(--homey-background-color, #ffffff); --line: #d6dce4; --house: #fbf8f4; --roof: #e9e0d4;
+    --slab: #efe9e1; --earth: #e4e7ec; --chip: rgba(255,255,255,.9); --unit: #f4f6f9; --insul: #2b3038;
+    --amber: #f59e0b; --ok: #16a34a; --bad: #dc2626;
+    background: var(--card); color: var(--text); position: relative; font-family: var(--homey-font-family, system-ui, sans-serif);
   }
-  .pump.on circle { stroke: #22a06b; stroke-width: 6; }
-  .element rect { fill: #fdf2e0; stroke: #b7791f; stroke-width: 3; }
-  .element.on rect { fill: #f6ad3c; }
-  .cylinder.on rect.tank { stroke: #e5484d; stroke-width: 6; }
-  /* The fan group sits at the hub (0 0), so it turns about its own centre. */
-  .fan { transform-origin: 0 0; transform-box: view-box; }
-  .on .fan { animation: spin 1.6s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  /* Defrosting: the compressor runs in reverse and the fan stands still while the ice on the unit melts off. */
-  .snow { display: none; fill: #eef5fd; stroke: #9cc3ea; stroke-width: 3; transform-box: fill-box; transform-origin: 50% 100%; animation: melt 6s ease-in infinite; }
-  .drop { display: none; fill: #3b82f6; animation: drip 1.5s ease-in infinite; }
-  .drop:nth-of-type(2) { animation-delay: 0.5s; }
-  .drop:nth-of-type(3) { animation-delay: 1s; }
-  .defrost .snow, .defrost .drop { display: inline; }
-  .defrost .fan { animation: none; }
-  @keyframes melt { 0%, 10% { transform: scaleY(1); } 85%, 100% { transform: scaleY(0.2); } }
-  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    .on .fan, .snow, .drop { animation: none; }
-    .snow { transform: scaleY(0.6); }
+  .w.dark {
+    --text: var(--homey-text-color, #eef2f7); --muted: #98a3b3; --card: var(--homey-background-color, #141a22); --line: #313c4b; --house: #19202a; --roof: #252e3a;
+    --slab: #1d242e; --earth: #0f141a; --chip: rgba(24,31,41,.92); --unit: #202834; --insul: #0b0e12;
   }
+  .w svg { display: block; width: 100%; height: auto; }
+  .w text { fill: var(--text); font-family: inherit; }
+  .w .muted { fill: var(--muted); }
+  .w .xs { font-size: 23px; } .w .s { font-size: 25px; } .w .m { font-size: 30px; font-weight: 650; }
+  .w .l { font-size: 34px; font-weight: 700; letter-spacing: -.3px; } .w .xl { font-size: 58px; font-weight: 750; letter-spacing: -1px; }
+  .w .chip { fill: var(--chip); stroke: var(--line); stroke-width: 2; }
+  .w .unitbody { fill: var(--unit); stroke: var(--line); stroke-width: 2.5; filter: drop-shadow(0 6px 10px rgba(15,23,42,.12)); }
+  .w.dark .unitbody { filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
+  .w .base { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 13; opacity: .3; }
+  .w .dots { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; stroke-dasharray: .1 20; }
+  .w .insul { fill: none; stroke: var(--insul); stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+  .w .fin { stroke: var(--line); stroke-width: 2; }
+  .w .tech { display: none; } .w.techon .tech { display: inline; } .w.techon .notech { display: none; }
+  .w.narrow .minor { display: none; }
+  .w.narrow .xl { font-size: 84px; } .w.narrow .grow { font-size: 46px; } .w.narrow .chiptext { display: none; } .w.narrow .chipbox { width: 58px; } .w.narrow .base { stroke-width: 18; } .w.narrow .dots { stroke-width: 10; }
+  .w .puff { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; animation: puff 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .w.dark .puff { fill: #cbd5e1; }
+  .w .puff:nth-child(2) { animation-delay: -1.1s; } .w .puff:nth-child(3) { animation-delay: -2.2s; }
+  @keyframes puff { 0% { transform: translateY(0) scale(.5); opacity: 0; } 25% { opacity: .55; } 100% { transform: translateY(-110px) scale(1.8); opacity: 0; } }
+  .w .drop { animation: fall 1.4s cubic-bezier(.5,0,1,1) infinite; }
+  .w .drop:nth-child(2) { animation-delay: -.45s; } .w .drop:nth-child(3) { animation-delay: -.95s; }
+  @keyframes fall { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(100px); opacity: 0; } }
+  .w .tapdrop { animation: tap .55s linear infinite; }
+  .w .tapdrop:nth-child(2) { animation-delay: -.18s; } .w .tapdrop:nth-child(3) { animation-delay: -.36s; }
+  @keyframes tap { from { transform: translateY(0); opacity: 1; } to { transform: translateY(46px); opacity: 0; } }
+  .w .wave { fill: none; stroke-width: 3.5; stroke-linecap: round; animation: rise 3.4s ease-in-out infinite; }
+  .w .wave:nth-child(2) { animation-delay: -1.1s; } .w .wave:nth-child(3) { animation-delay: -2.3s; }
+  @keyframes rise { 0% { transform: translateY(10px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+  .w .plume { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; animation: plume 2.6s ease-in infinite; opacity: 0; }
+  .w .plume:nth-child(2) { animation-delay: -.9s; } .w .plume:nth-child(3) { animation-delay: -1.7s; }
+  @keyframes plume { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: .55; } 100% { transform: translateY(-120px); opacity: 0; } }
+  .w .pulse { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  /* biome-ignore lint/complexity/noImportantStyles: every keyframe animation must stop, whatever rule started it */
+  @media (prefers-reduced-motion: reduce) { .w * { animation: none !important; } }
 </style>
 </head>
 <body class="homey-widget-full">
-<svg viewBox="0 30 1000 770" role="img" aria-labelledby="title">
-  <title id="title">EMS-ESP</title>
+<div class="w" id="w"></div>
+<template id="tpl">
+<svg viewBox="0 0 1000 770" role="img" aria-label="EMS-ESP">
   <defs>
-    <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f7c9c9" /><stop offset="1" stop-color="#cfe0fb" />
-    </linearGradient>
+    <linearGradient data-id="sky" x1="0" y1="0" x2="0" y2="1"><stop data-id="sky0" offset="0"/><stop data-id="sky1" offset="1"/></linearGradient>
+    <linearGradient data-id="tankG" x1="0" y1="0" x2="0" y2="1"><stop data-id="tank0" offset="0"/><stop data-id="tankM" offset=".55"/><stop data-id="tank1" offset="1"/></linearGradient>
+    <linearGradient data-id="hdrG" x1="0" y1="0" x2="0" y2="1"><stop data-id="hdr0" offset="0"/><stop data-id="hdr1" offset="1"/></linearGradient>
+    <linearGradient data-id="hxG" x1="0" y1="1" x2="0" y2="0"><stop data-id="hx0" offset="0"/><stop data-id="hx1" offset="1"/></linearGradient>
+    <linearGradient data-id="floorTop" gradientUnits="userSpaceOnUse" x1="340" y1="0" x2="955" y2="0"><stop data-id="ft0" offset="0"/><stop data-id="ft1" offset="1"/></linearGradient>
+    <linearGradient data-id="floorBot" gradientUnits="userSpaceOnUse" x1="340" y1="0" x2="930" y2="0"><stop data-id="fb0" offset="0"/><stop data-id="fb1" offset="1"/></linearGradient>
+    <filter data-id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <clipPath data-id="tankClip"><rect x="612" y="250" width="130" height="300" rx="64"/></clipPath>
   </defs>
 
-  <!-- control signal: thermostat to outdoor unit -->
-  <path class="control" d="M866 80H80V250" />
+  <!-- ===== outside ===== -->
+  <rect x="0" y="0" width="300" height="650" data-fill="sky"/>
+  <g data-id="stars" fill="#fff"><circle cx="40" cy="40" r="2"/><circle cx="96" cy="88" r="1.6"/><circle cx="170" cy="30" r="2"/><circle cx="214" cy="110" r="1.5"/><circle cx="30" cy="150" r="1.5"/><circle cx="262" cy="70" r="1.8"/></g>
+  <g data-id="sun"><circle data-id="sunDisc" r="17"/></g>
 
-  <!-- thermostat -->
-  <circle class="ink" cx="900" cy="80" r="34" />
-  <path class="ink" d="M900 80l14-14" />
-  <text class="label" x="900" y="148" text-anchor="middle" data-label="thermostat" />
-  <text class="value" x="900" y="186" text-anchor="middle" data-text="room" />
+  <!-- ===== house ===== -->
+  <path d="M290 178 L645 74 L1000 178 V650 H290 Z" fill="var(--house)"/>
+  <path d="M272 186 L645 64 L1018 186" fill="none" stroke="var(--roof)" stroke-width="24" stroke-linejoin="round"/>
+  <rect x="290" y="178" width="16" height="472" fill="var(--line)"/>
+  <rect x="0" y="650" width="1000" height="120" fill="var(--earth)"/>
+  <rect x="306" y="650" width="694" height="52" fill="var(--slab)"/>
+  <g data-id="frost" opacity="0"><path d="M6 650l6-8 6 8m16 0l5-7 5 7m22 0l6-9 6 9m20 0l5-7 5 7m24 0l6-8 6 8m18 0l5-6 5 6m22 0l6-9 6 9m20 0l5-7 5 7" stroke="#dbeafe" stroke-width="3" fill="none"/></g>
 
-  <!-- outdoor sensor -->
-  <rect class="ink" x="196" y="140" width="16" height="48" rx="8" />
-  <circle class="ink" cx="204" cy="198" r="13" />
-  <text class="label" x="176" y="160" text-anchor="end" data-label="outdoor_sensor" />
-  <text class="value" x="176" y="198" text-anchor="end" data-text="outdoor" />
+  <!-- room: hero -->
+  <text x="645" y="150" text-anchor="middle" class="xl" data-id="room">21,5°</text>
+  <text x="645" y="180" text-anchor="middle" class="xs muted minor" data-id="roomSub">kamer · doel 21,5°</text>
+  <path data-id="trend" d="M0 0l9-12 9 12z" fill="var(--bad)" opacity="0"/>
 
-  <!-- outdoor unit -->
-  <g class="outdoor" data-on="compressor">
-    <rect class="box" x="20" y="250" width="225" height="235" rx="18" />
-    <!-- ice on the unit, only while it defrosts: it melts away and the water runs down the front -->
-    <path class="snow" d="M24 252C22 236 40 228 56 236C68 222 94 224 104 236C118 222 146 224 156 236C170 222 198 224 208 236C224 226 246 234 242 252Z" />
-    <g>
-      <path class="drop" d="M110 258c-4 6-5 9-5 11a5 5 0 0 0 10 0c0-2-1-5-5-11z" />
-      <path class="drop" d="M160 258c-4 6-5 9-5 11a5 5 0 0 0 10 0c0-2-1-5-5-11z" />
-      <path class="drop" d="M210 258c-4 6-5 9-5 11a5 5 0 0 0 10 0c0-2-1-5-5-11z" />
-    </g>
-    <rect x="36" y="280" width="34" height="160" rx="6" fill="#dbe7fb" stroke="#3b82f6" stroke-width="3" />
-    <circle class="ink" cx="150" cy="365" r="58" />
-    <!-- three equal blades at 120°, turning about the hub -->
-    <g transform="translate(150 365)">
-      <g class="fan">
-        <path id="blade" fill="currentColor" d="M0 0C-14-12-17-38-5-48C5-51 15-43 12-29C9-17 5-9 0 0Z" />
-        <use href="#blade" transform="rotate(120)" />
-        <use href="#blade" transform="rotate(240)" />
-        <circle r="8" fill="currentColor" />
-      </g>
-    </g>
-    <text class="value" x="132" y="470" text-anchor="middle" data-text="compressor" />
+  <!-- status chip -->
+  <g data-id="chip">
+    <rect class="chip chipbox" x="16" y="16" width="250" height="56" rx="28" data-id="chipBox"/>
+    <g transform="translate(46 44)" data-id="icon"></g>
+    <text x="74" y="53" class="s chiptext" font-weight="650" data-id="status">Verwarmen</text>
   </g>
-  <rect x="0" y="485" width="262" height="6" fill="#4caf50" />
-  <text class="label" x="132" y="530" text-anchor="middle" data-label="outdoor_unit" />
-  <text class="value big" x="132" y="610" text-anchor="middle" data-text="cop" data-prefix="COP " />
 
-  <!-- refrigerant lines through the wall -->
-  <path class="refrigerant" d="M245 320H312M245 430H312" />
-  <rect class="wall" x="262" y="60" width="14" height="580" />
+  <!-- outdoor temperature -->
+  <text x="150" y="132" text-anchor="middle" class="l grow" data-id="outdoor">−1,0°</text>
+  <text x="150" y="166" text-anchor="middle" class="xs muted minor" data-label="outdoor" data-id="outdoorLabel"></text>
 
-  <!-- indoor unit -->
-  <rect class="box" x="290" y="190" width="420" height="440" rx="20" />
-
-  <!-- heating water: hot side -->
-  <path class="hot" d="M352 300H382M452 300H486" />
-  <path class="hot" data-route="buffer" d="M500 286V236H770V262" />
-  <path class="hot" data-route="cylinder" d="M514 300H566" />
-  <path class="hot" d="M820 290H932V560" />
-
-  <!-- heating water: cold side -->
-  <path class="cold" data-route="cylinder" d="M566 500H414" />
-  <path class="cold" data-route="buffer" d="M790 492V560M760 470H736V618H392V524" />
-  <path class="cold" d="M392 480V460H352" />
-
-  <!-- condenser -->
-  <rect x="312" y="260" width="40" height="220" rx="6" fill="#fbe3e1" stroke="#e5484d" stroke-width="3" />
-  <path stroke="#e5484d" stroke-width="2" d="M318 285h28M318 310h28M318 335h28M318 360h28M318 385h28M318 410h28M318 435h28M318 460h28" />
-  <text class="value" x="332" y="250" text-anchor="middle" data-text="condenser" />
-
-  <!-- electric element -->
-  <g class="element" data-on="element">
-    <rect x="382" y="276" width="70" height="48" rx="8" />
-    <path fill="#b7791f" d="M422 282l-14 22h11l-6 16 16-24h-11z" />
+  <!-- ===== refrigerant: gas (hot, thick) and liquid lines, insulated, through the wall ===== -->
+  <g data-id="refrig">
+    <path class="insul" d="M262 382 H330 V275 H352" stroke-width="20"/>
+    <path class="insul" d="M262 452 H352" stroke-width="16"/>
+    <path class="base" data-id="gasB" d="M262 382 H330 V275 H352" stroke-width="9" style="opacity:.55"/>
+    <path class="dots" data-id="gasD" d="M262 382 H330 V275 H352" stroke-width="6" style="stroke-dasharray:.1 14"/>
+    <path class="base" data-id="liqB" d="M352 452 H262" stroke-width="6" style="opacity:.55"/>
+    <path class="dots" data-id="liqD" d="M352 452 H262" stroke-width="4" style="stroke-dasharray:.1 14"/>
   </g>
-  <text class="value" x="430" y="424" text-anchor="middle" data-text="element" />
 
+  <!-- ===== outdoor unit ===== -->
+  <g data-id="unit" style="cursor:pointer">
+    <!-- air drawn in through the coil, and blown out cold through the grille -->
+    <g data-id="intake" opacity="0" stroke="#93c5fd" stroke-width="3" fill="none" stroke-linecap="round">
+      <path data-id="in1" d="M0 376H36" stroke-dasharray="10 14"/><path data-id="in2" d="M0 430H36" stroke-dasharray="10 14"/><path data-id="in3" d="M0 484H36" stroke-dasharray="10 14"/>
+    </g>
+    <rect x="52" y="540" width="12" height="110" rx="3" fill="var(--line)"/>
+    <rect x="230" y="540" width="12" height="110" rx="3" fill="var(--line)"/>
+    <rect class="unitbody" x="30" y="322" width="234" height="222" rx="18" data-id="unitBody"/>
+    <g data-id="fins"></g>
+    <circle cx="172" cy="432" r="80" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>
+    <g transform="translate(172 432)"><g data-id="fan">
+      <path data-id="blade" fill="var(--muted)" d="M0 0C-18-14-24-50-8-66C6-72 22-60 17-40C13-24 7-11 0 0Z"/>
+      <use data-href="blade" transform="rotate(120)"/><use data-href="blade" transform="rotate(240)"/>
+    </g></g>
+    <g fill="none" stroke="var(--line)" stroke-width="2.5" opacity=".9">
+      <circle cx="172" cy="432" r="64"/><circle cx="172" cy="432" r="46"/><circle cx="172" cy="432" r="28"/>
+      <path d="M92 432H252M172 352V512"/>
+    </g>
+    <circle cx="172" cy="432" r="9" fill="var(--text)"/>
+    <g data-id="exhaust" fill="none" stroke="#7dd3fc" stroke-width="3"><circle data-id="ex0" cx="172" cy="432" r="80"/><circle data-id="ex1" cx="172" cy="432" r="80"/><circle data-id="ex2" cx="172" cy="432" r="80"/></g>
+    <!-- ice: forms on the coil while the evaporator runs below 0 °C -->
+    <g data-id="ice" opacity="0">
+      <rect x="40" y="336" width="44" height="194" rx="6" fill="#eff6ff" opacity=".88"/>
+      <path d="M40 360l10 6-10 6m0 30l12 7-12 7m0 34l9 6-9 6m0 30l12 6-12 7m44-130l-10 6 10 6m0 40l-12 7 12 7m0 40l-9 6 9 6" stroke="#bfdbfe" stroke-width="3" fill="none"/>
+      <path d="M30 330C30 314 48 307 62 315C72 303 92 303 102 315C112 303 132 303 142 315C152 303 172 303 182 315C192 303 212 303 222 315C234 306 264 312 264 330Z" fill="#f8fbff" stroke="#bfdbfe" stroke-width="2.5"/>
+      <path d="M48 532l4 12 4-12m14 0l3 9 3-9" fill="#e0efff" stroke="#bfdbfe" stroke-width="2"/>
+    </g>
+    <g data-id="steam" opacity="0"><circle class="puff" cx="62" cy="320" r="16"/><circle class="puff" cx="120" cy="318" r="18"/><circle class="puff" cx="200" cy="320" r="15"/></g>
+    <g data-id="drips" opacity="0" fill="#60a5fa">
+      <path class="drop" d="M52 546c-4 6-6 9-6 11a6 6 0 0 0 12 0c0-2-2-5-6-11z"/>
+      <path class="drop" d="M64 546c-4 6-6 9-6 11a6 6 0 0 0 12 0c0-2-2-5-6-11z"/>
+      <path class="drop" d="M76 546c-4 6-6 9-6 11a6 6 0 0 0 12 0c0-2-2-5-6-11z"/>
+    </g>
+    <g data-id="silentBadge" opacity="0"><circle cx="244" cy="342" r="15" fill="var(--chip)" stroke="var(--line)" stroke-width="2"/><path d="M249 334a9 9 0 1 0 2 14a7 7 0 0 1-2-14z" fill="var(--muted)"/></g>
+  </g>
+  <text x="147" y="700" text-anchor="middle" class="m grow" data-id="power">2,6 kW</text>
+  <text x="147" y="730" text-anchor="middle" class="xs muted minor" data-id="powerSub">compressor</text>
+
+  <!-- ===== indoor unit ===== -->
+  <rect class="unitbody" x="340" y="222" width="236" height="378" rx="22"/>
+  <rect x="352" y="255" width="50" height="210" rx="9" data-fill="hxG" stroke="var(--line)" stroke-width="2"/>
+  <path d="M360 285h34M360 315h34M360 345h34M360 375h34M360 405h34M360 435h34" stroke="#fff" stroke-width="2" opacity=".45"/>
+  <!-- common supply: plate heat exchanger → flow heater → 3-way valve -->
+  <path class="base" data-id="supB" d="M402 270 H537"/><path class="dots" data-id="supD" d="M402 270 H537"/>
+  <g data-id="heater">
+    <rect x="428" y="254" width="94" height="32" rx="12" fill="var(--unit)" stroke="var(--amber)" stroke-width="3"/>
+    <rect data-id="heaterGlow" x="428" y="254" width="94" height="32" rx="12" fill="#fb923c" filter="url(#glow)" opacity="0"/>
+    <path data-id="heaterCoil" d="M438 270l8-9 8 18 8-18 8 18 8-18 8 18 8-18 8 18 8-9" fill="none" stroke="var(--amber)" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <!-- common return: junction → pump → heat exchanger -->
+  <path class="base" data-id="retCB" d="M590 620 H470 V567"/><path class="dots" data-id="retCD" d="M590 620 H470 V567"/>
+  <path class="base" data-id="retPB" d="M470 523 V445 H402"/><path class="dots" data-id="retPD" d="M470 523 V445 H402"/>
+  <rect x="498" y="470" width="26" height="62" rx="13" fill="#fecaca" stroke="var(--bad)" stroke-width="2.5" opacity=".9"/>
+  <path d="M470 500H498" stroke="var(--line)" stroke-width="5"/>
+  <circle cx="470" cy="545" r="23" fill="var(--card)" stroke="var(--ok)" stroke-width="4"/>
+  <g transform="translate(470 545)"><g data-id="impeller"><path d="M0-14Q7-7 0 0Q-7 7 0 14M-14 0Q-7-7 0 0Q7 7 14 0" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round"/></g></g>
+  <text x="503" y="582" class="xs muted minor" data-id="pump">55%</text>
   <!-- 3-way valve -->
-  <circle cx="500" cy="300" r="16" fill="#7cc36b" stroke="#3f7d35" stroke-width="3" />
-  <text class="label" x="474" y="372" text-anchor="middle" data-label="valve" />
+  <circle cx="552" cy="270" r="16" fill="var(--card)" stroke="var(--ok)" stroke-width="4"/>
+  <g transform="translate(552 270)"><path data-id="valve" d="M0 6V-11M-6-5L0-12L6-5" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
 
-  <!-- hot water cylinder -->
-  <g class="cylinder" data-on="charging">
-    <rect class="tank" x="566" y="270" width="110" height="260" rx="40" fill="url(#tank)" stroke="#bdbbb3" stroke-width="3" />
-    <path class="hot" stroke-width="6" d="M566 300l90 14-90 18 90 18-90 18" />
-    <path class="cold" stroke-width="6" d="M566 386l90 18-90 18 90 18-90 18 90 18-90 24" />
+  <!-- ===== heating route ===== -->
+  <path class="base" data-id="hsB" d="M552 254 V226 H845 V230"/><path class="dots" data-id="hsD" d="M552 254 V226 H845 V230"/>
+  <path class="base" data-id="hrB" d="M845 470 V620 H590"/><path class="dots" data-id="hrD" d="M845 470 V620 H590"/>
+  <rect x="820" y="230" width="50" height="240" rx="25" data-fill="hdrG" stroke="var(--line)" stroke-width="2.5"/>
+  <!-- secondary: open header → floor loop → back -->
+  <path class="base" data-id="fsB" d="M870 262 H955 V668"/><path class="dots" data-id="fsD" d="M870 262 H955 V668"/>
+  <path class="base" data-id="flTopB" d="M955 668 H340" style="stroke-width:10"/><path class="dots" data-id="flTopD" d="M955 668 H340" style="stroke-width:6"/>
+  <path class="base" data-id="flBotB" d="M340 668 V690 H930" style="stroke-width:10"/><path class="dots" data-id="flBotD" d="M340 668 V690 H930" style="stroke-width:6"/>
+  <path class="base" data-id="frB" d="M930 690 V440 H870"/><path class="dots" data-id="frD" d="M930 690 V440 H870"/>
+  <g data-id="waves"><path class="wave" d="M420 640c-8-10 8-16 0-26s8-16 0-26"/><path class="wave" d="M650 640c-8-10 8-16 0-26s8-16 0-26"/><path class="wave" d="M860 640c-8-10 8-16 0-26s8-16 0-26"/></g>
+
+  <!-- ===== hot water ===== -->
+  <path class="base" data-id="dsB" d="M567 270 H592 V410 H612"/><path class="dots" data-id="dsD" d="M567 270 H592 V410 H612"/>
+  <path class="base" data-id="drB" d="M612 498 H596 V620 H590"/><path class="dots" data-id="drD" d="M612 498 H596 V620 H590"/>
+  <g clip-path="url(#tankClip)" data-clip="tankClip">
+    <rect x="612" y="250" width="130" height="300" fill="var(--card)"/>
+    <rect x="612" y="250" width="130" height="300" data-fill="tankG" opacity=".72"/>
+    <path class="base" data-id="coilB" d="M612 410 H690 c18 0 18 22 0 22 H640 c-18 0-18 22 0 22 H690 c18 0 18 22 0 22 H640 c-18 0-18 22 0 22 H612" style="stroke-width:10;opacity:.95"/>
+    <path class="dots" data-id="coilD" d="M612 410 H690 c18 0 18 22 0 22 H640 c-18 0-18 22 0 22 H690 c18 0 18 22 0 22 H640 c-18 0-18 22 0 22 H612" style="stroke-width:5"/>
+    <g data-id="plumes" opacity="0"><path class="plume" d="M650 410c-6-10 6-16 0-26"/><path class="plume" d="M680 410c-6-10 6-16 0-26"/><path class="plume" d="M710 410c-6-10 6-16 0-26"/></g>
   </g>
-  <text class="value" x="621" y="574" text-anchor="middle" data-text="cylinder" />
-  <text class="label" x="621" y="606" text-anchor="middle" data-label="cylinder" />
+  <rect x="612" y="250" width="130" height="300" rx="64" fill="none" stroke="var(--line)" stroke-width="3"/>
+  <text x="677" y="318" text-anchor="middle" class="m grow" data-id="tank">48°</text>
+  <text x="677" y="580" text-anchor="middle" class="xs muted minor" data-label="cylinder"></text>
+  <!-- tap: hot out at the top, cold in at the bottom -->
+  <path class="base" data-id="hotB" d="M742 290 H786 V312"/><path class="dots" data-id="hotD" d="M742 290 H786 V312"/>
+  <path class="base" data-id="coldB" d="M770 650 V528 H742"/><path class="dots" data-id="coldD" d="M770 650 V528 H742"/>
+  <path d="M776 308h20v8a10 10 0 0 1-20 0z" fill="var(--muted)"/>
+  <g data-id="tapDrops" opacity="0" fill="#60a5fa"><circle class="tapdrop" cx="782" cy="330" r="4"/><circle class="tapdrop" cx="788" cy="330" r="4"/><circle class="tapdrop" cx="785" cy="330" r="4"/></g>
+  <text x="677" y="360" text-anchor="middle" class="xs minor" font-weight="650" data-id="tapText" opacity="0">0 L/min</text>
 
-  <!-- flow and return -->
-  <text class="label" x="636" y="222" text-anchor="middle" data-label="flow" />
-  <text class="value" x="636" y="186" text-anchor="middle" data-text="flow" />
-  <text class="label" x="560" y="666" text-anchor="middle" data-label="return" />
-  <text class="value" x="560" y="702" text-anchor="middle" data-text="return" />
-
-  <!-- circulation pump -->
-  <g class="pump" data-on="pump">
-    <circle cx="392" cy="502" r="22" />
-    <path fill="currentColor" d="M392 490l11 19h-22z" />
-  </g>
-  <text class="value" x="378" y="572" text-anchor="end" data-text="pump" />
-
-  <!-- buffer -->
-  <rect x="740" y="262" width="80" height="230" rx="32" fill="url(#tank)" stroke="#bdbbb3" stroke-width="3" />
-  <text class="label" x="876" y="350" text-anchor="middle" data-label="buffer" />
-
-  <!-- heating pump -->
-  <g class="pump" data-on="pump">
-    <circle cx="932" cy="410" r="22" />
-    <path fill="currentColor" d="M932 422l11-19h-22z" />
+  <!-- flow / return pills -->
+  <g class="minor">
+    <rect class="chip" x="640" y="202" width="180" height="48" rx="24"/>
+    <circle cx="662" cy="226" r="8" data-id="flowDot"/>
+    <text x="678" y="235" class="s"><tspan class="muted" data-label="flow"></tspan><tspan> </tspan><tspan font-weight="650" data-id="flow">38°</tspan></text>
+    <rect class="chip" x="640" y="596" width="166" height="48" rx="24"/>
+    <circle cx="662" cy="620" r="8" data-id="retDot"/>
+    <text x="678" y="629" class="s"><tspan class="muted" data-label="return"></tspan><tspan> </tspan><tspan font-weight="650" data-id="ret">33°</tspan></text>
   </g>
 
-  <!-- distributor and floor heating -->
-  <rect class="box" x="760" y="560" width="220" height="44" rx="8" />
-  <path class="hot" stroke-width="6" d="M790 604v80a10 10 0 0 0 20 0v-80M850 604v80a10 10 0 0 0 20 0v-80M910 604v80a10 10 0 0 0 20 0v-80" />
-  <text class="label" x="990" y="740" text-anchor="end" data-label="distributor" />
-  <text class="value" x="990" y="778" text-anchor="end" data-text="targetFlow" />
+  <!-- energy: where the heat comes from, from the 24-hour COP -->
+  <g class="minor" data-id="energy">
+        <rect x="340" y="716" width="520" height="34" rx="17" fill="var(--line)"/>
+    <rect data-id="airBar" x="340" y="716" width="300" height="34" rx="17" fill="#38bdf8"/>
+    <text x="356" y="741" class="xs" font-weight="650" style="fill:#0c4a6e" data-id="airText">lucht 73%</text>
+    <text x="846" y="741" text-anchor="end" class="xs" font-weight="650" data-id="elecText">stroom 27%</text>
+    <text x="985" y="742" text-anchor="end" class="s" font-weight="700"><tspan class="muted" font-weight="400">COP </tspan><tspan data-id="cop">3,7</tspan></text>
+  </g>
+
+  <!-- technical layer: the refrigerant cycle (tap the outdoor unit) -->
+  <g class="tech">
+    <rect x="14" y="176" width="262" height="138" rx="16" fill="var(--chip)" stroke="var(--line)" stroke-width="2"/>
+    <text x="30" y="204" class="xs muted" data-label="air_in"></text><text x="262" y="204" text-anchor="end" class="xs" font-weight="650" data-id="tl2">8,0°</text>
+    <text x="30" y="230" class="xs muted" data-label="evaporation"></text><text x="262" y="230" text-anchor="end" class="xs" font-weight="650" data-id="pl1">1,7°</text>
+    <text x="30" y="256" class="xs muted" data-label="compressor_out"></text><text x="262" y="256" text-anchor="end" class="xs" font-weight="650" data-id="tr6">74,0°</text>
+    <text x="30" y="282" class="xs muted" data-label="condensation"></text><text x="262" y="282" text-anchor="end" class="xs" font-weight="650" data-id="ph1">39,1°</text>
+    <text x="30" y="306" class="xs muted" data-label="liquid"></text><text x="262" y="306" text-anchor="end" class="xs" font-weight="650" data-id="tr3">34,8°</text>
+  </g>
 </svg>
+</template>
 <script type="application/javascript">
-  const REFRESH_MS = 30_000;
+// The overview as a cross-section of the house (ADR 0007). Everything moves towards the gateway's values with
+// its own time constant, so a new reading every 30 s becomes a smooth change, never a jump.
+// ---------------- colour from temperature ----------------
+const STOPS = [[8,"#2563eb"],[18,"#60a5fa"],[27,"#facc15"],[34,"#fb923c"],[44,"#f97316"],[55,"#ef4444"],[70,"#be123c"]];
+const hex = (h) => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+function tempColor(t) {
+  if (t <= STOPS[0][0]) return STOPS[0][1];
+  for (let i = 1; i < STOPS.length; i++) {
+    const [t1,c1] = STOPS[i], [t0,c0] = STOPS[i-1];
+    if (t <= t1) { const f = (t-t0)/(t1-t0), a = hex(c0), b = hex(c1);
+      return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(",")})`; }
+  }
+  return STOPS.at(-1)[1];
+}
+let language = "en";
+const fmt = (v, d = 1) => v === null || v === undefined ? "–" : v.toLocaleString(language, { minimumFractionDigits: d, maximumFractionDigits: d });
+const nl = fmt;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mix = (a, b, f) => a + (b - a) * f;
 
-  function show({ text, on, labels }) {
-    for (const node of document.querySelectorAll("[data-label]")) {
-      node.textContent = labels[node.dataset.label] ?? "";
-    }
-    for (const node of document.querySelectorAll("[data-text]")) {
-      const value = text[node.dataset.text];
-      node.textContent = value === null ? "" : `${node.dataset.prefix ?? ""}${value}`;
-    }
-    const compressor = document.querySelector('[data-text="compressor"]');
-    if (!on.compressor) compressor.textContent = labels.compressor_off;
-    if (on.defrost) compressor.textContent = labels.defrost;
-    document.querySelector(".outdoor").classList.toggle("defrost", on.defrost);
-    if (text.targetFlow) {
-      document.querySelector('[data-text="targetFlow"]').textContent = `${labels.target_flow} ${text.targetFlow}`;
-    }
-    for (const node of document.querySelectorAll("[data-on]")) {
-      node.classList.toggle("on", on[node.dataset.on]);
-    }
-    // The 3-way valve sends the hot water either to the cylinder or to the heating.
-    const active = on.toCylinder ? "cylinder" : "buffer";
-    for (const node of document.querySelectorAll("[data-route]")) {
-      node.classList.toggle("idle", node.dataset.route !== active);
-    }
+// ---------------- one widget instance ----------------
+class Widget {
+  constructor(host) {
+    this.host = host;
+    const uid = host.id;
+    host.appendChild(document.getElementById("tpl").content.cloneNode(true));
+    const svg = host.querySelector("svg");
+    // ids unique per instance, so two widgets on one page keep their own gradients
+    for (const n of svg.querySelectorAll("[data-id]")) n.id = `${uid}-${n.dataset.id}`;
+    for (const n of svg.querySelectorAll("[data-fill]")) n.setAttribute("fill", `url(#${uid}-${n.dataset.fill})`);
+    for (const n of svg.querySelectorAll("[data-href]")) n.setAttribute("href", `#${uid}-${n.dataset.href}`);
+    for (const n of svg.querySelectorAll("[data-clip]")) n.setAttribute("clip-path", `url(#${uid}-${n.dataset.clip})`);
+    for (const n of svg.querySelectorAll("[filter]")) n.setAttribute("filter", `url(#${uid}-glow)`);
+    this.$ = (id) => svg.getElementById(`${uid}-${id}`);
+    let fins = "";
+    for (let x = 44; x <= 80; x += 6) fins += `<line class="fin" x1="${x}" y1="340" x2="${x}" y2="526"/>`;
+    this.$("fins").innerHTML = fins;
+    // The technical layer only exists where the heat pump reports its refrigerant temperatures.
+    this.$("unit").addEventListener("click", () => { if (this.hasTech) host.classList.toggle("techon"); });
+    this.hasTech = false;
+    // eased state: everything the eye sees moves towards its target, nothing jumps
+    this.s = { fan: 0, ref: 0, pump: 0, heat: 0, dhw: 0, tap: 0, valve: 0, ice: 0.6, aux: 0, steam: 0, drip: 0,
+      flow: 30, ret: 28, header: 29, tankTop: 46, tankBot: 40, room: 21, outdoor: 0, power: 0, airShare: .7, night: 0 };
+    this.off = {}; this.ang = { fan: 0, pump: 0 }; this.exPhase = 0;
+    this.mode = null;
   }
 
-  async function refresh() {
-    try {
-      show(await Homey.api("GET", "/"));
-    } catch (err) {
-      console.error(err);
-    }
+  /** Starts at the data's state instead of gliding there. */
+  jump(d) {
+    const t = this.targets(d);
+    for (const k in t) this.s[k] = t[k];
+    this.s.ice = d.mode === "defrost" ? 0 : d.pl1 < 0 && (d.mode === "heating" || d.mode === "dhw") ? t.ice : 0;
   }
 
-  // biome-ignore lint/correctness/noUnusedVariables: Homey calls it once the widget is loaded.
-  function onHomeyReady() {
-    refresh().finally(() => Homey.ready());
-    setInterval(refresh, REFRESH_MS);
+  targets(d) {
+    const running = d.mode === "heating" || d.mode === "dhw";
+    const pumpV = d.mode === "standby" ? 0 : 0.25 + 0.75 * d.pump / 100;
+    const night = (() => { const sun = Math.sin((d.hour - 6) / 12 * Math.PI); return clamp(0.5 - sun * 2.2, 0, 1); })();
+    return {
+      // the fan follows the compressor; silent mode caps it; it stops to defrost
+      fan: running ? clamp(0.35 + d.power / 5, 0, 1) * (d.silent ? 0.6 : 1) : 0,
+      // refrigerant runs from compressor to condenser; defrosting reverses the cycle
+      ref: running ? clamp(0.35 + d.power / 5, 0.35, 1.1) : d.mode === "defrost" ? -0.75 : 0,
+      pump: pumpV,
+      heat: d.mode === "heating" || d.mode === "aux" || d.mode === "defrost" ? pumpV : 0,
+      dhw: d.mode === "dhw" ? pumpV : 0,
+      valve: d.mode === "dhw" ? 90 : 0,
+      tap: d.tap,
+      aux: d.auxLevel / 100,
+      // frost grows only while the evaporator is below 0 °C; defrosting melts it
+      ice: d.mode === "defrost" ? 0 : running && d.pl1 < 0 ? clamp(-d.pl1 / 6, 0.15, 1) : this.s.ice,
+      steam: d.mode === "defrost" ? 1 : 0,
+      drip: d.mode === "defrost" ? 1 : 0,
+      flow: d.flow, ret: d.ret, header: d.header, tankTop: d.tankTop, tankBot: d.tankBottom,
+      room: d.room, outdoor: d.outdoor, power: d.power,
+      airShare: d.cop > 1 ? 1 - 1 / d.cop : 0, night,
+    };
   }
+
+  // time constants in seconds: how fast each thing settles
+  static TAU = { fan: 1.4, ref: 1.6, pump: 1, heat: 1.2, dhw: 1.2, valve: .5, tap: .6, aux: 1.5, ice: 5, steam: 1.5, drip: 1.2,
+    flow: 2.5, ret: 2.5, header: 2.5, tankTop: 3, tankBot: 3, room: 4, outdoor: 3, power: 1.2, airShare: 2, night: 2 };
+
+  frame(d, dt) {
+    const t = this.targets(d), s = this.s, $ = this.$;
+    for (const k in t) s[k] += (t[k] - s[k]) * (1 - Math.exp(-dt / (Widget.TAU[k] ?? 1)));
+    this.host.classList.toggle("dark", d.dark);
+
+    // rotation and flow
+    const motion = STILL ? 0 : 1;
+    this.ang.fan = (this.ang.fan + motion * s.fan * dt * 900) % 360;
+    this.ang.pump = (this.ang.pump + motion * s.pump * dt * 700) % 360;
+    $("fan").setAttribute("transform", `rotate(${this.ang.fan})`);
+    $("impeller").setAttribute("transform", `rotate(${this.ang.pump})`);
+    $("valve").setAttribute("transform", `rotate(${s.valve})`);
+    const flowSpeed = { sup: s.heat + s.dhw, retC: s.heat + s.dhw, retP: s.heat + s.dhw, hs: s.heat, hr: s.heat,
+      fs: s.heat, flTop: s.heat, flBot: s.heat, fr: s.heat, ds: s.dhw, dr: s.dhw, coil: s.dhw, gas: s.ref, liq: s.ref,
+      hot: s.tap / 6, cold: s.tap / 6 };
+    for (const k in flowSpeed) {
+      this.off[k] = (this.off[k] ?? 0) - motion * flowSpeed[k] * dt * 46;
+      $(`${k}D`).style.strokeDashoffset = this.off[k];
+      $(`${k}D`).style.opacity = clamp(Math.abs(flowSpeed[k]) * 2.2, 0, 1);
+    }
+
+    // colours from temperatures
+    const cFlow = tempColor(s.flow), cRet = tempColor(s.ret), cMid = tempColor((s.flow + s.ret) / 2);
+    const paint = (ids, c) => ids.forEach(id => { $(`${id}B`).style.stroke = c; $(`${id}D`).style.stroke = c; });
+    paint(["sup", "hs", "ds", "coil", "fs"], cFlow);
+    paint(["hr", "dr", "retC", "retP", "fr"], cRet);
+    paint(["flTop", "flBot"], cMid);
+    $("flTopB").style.stroke = $("flTopD").style.stroke = `url(#${this.host.id}-floorTop)`;
+    $("flBotB").style.stroke = $("flBotD").style.stroke = `url(#${this.host.id}-floorBot)`;
+    $("ft0").setAttribute("stop-color", cMid); $("ft1").setAttribute("stop-color", cFlow);
+    $("fb0").setAttribute("stop-color", cMid); $("fb1").setAttribute("stop-color", cRet);
+    paint(["gas"], tempColor(d.tr7)); paint(["liq"], tempColor(d.tr3));
+    paint(["hot"], tempColor(s.tankTop)); paint(["cold"], tempColor(12));
+    $("hx0").setAttribute("stop-color", cRet); $("hx1").setAttribute("stop-color", cFlow);
+    $("hdr0").setAttribute("stop-color", tempColor(s.header)); $("hdr1").setAttribute("stop-color", cRet);
+    $("tank0").setAttribute("stop-color", tempColor(s.tankTop));
+    $("tankM").setAttribute("stop-color", tempColor(mix(s.tankTop, s.tankBot, .5)));
+    $("tank1").setAttribute("stop-color", tempColor(s.tankBot));
+    $("flowDot").setAttribute("fill", cFlow); $("retDot").setAttribute("fill", cRet);
+
+    // sky by the hour; stars at night; frost on the ground at or below 0 °C
+    const dayTop = d.dark ? "#1d3557" : "#bfdcf8", dayBot = d.dark ? "#22344f" : "#eef5fd";
+    const nightTop = "#0a1222", nightBot = "#1a2740";
+    const mixC = (a, b, f) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v,k)=>Math.round(v+(y[k]-v)*f)).join(",")})`; };
+    $("sky0").setAttribute("stop-color", mixC(dayTop, nightTop, s.night));
+    $("sky1").setAttribute("stop-color", mixC(dayBot, nightBot, s.night));
+    $("stars").style.opacity = s.night;
+    const sunUp = s.night < .5;
+    $("sun").setAttribute("transform", "translate(244 214)");
+    $("sunDisc").setAttribute("fill", sunUp ? "#fbbf24" : "#e5e7eb");
+    // the outdoor temperature stays readable against a night sky
+    const nightSky = s.night > 0.5;
+    $("outdoor").style.fill = nightSky ? "#f1f5f9" : "";
+    $("outdoorLabel").style.fill = nightSky ? "#cbd5e1" : "";
+    $("frost").style.opacity = clamp(-s.outdoor / 3 + .2, 0, 1);
+
+    // outdoor unit effects
+    $("intake").style.opacity = s.fan * .8;
+    this.off.intake = (this.off.intake ?? 0) - motion * s.fan * dt * 20;
+    for (const [i, id] of ["in1", "in2", "in3"].entries()) $(id).style.strokeDashoffset = this.off.intake + i * 7;
+    this.exPhase = (this.exPhase + motion * s.fan * dt * .9) % 1;
+    [0,1,2].forEach(i => { const f = (this.exPhase + i / 3) % 1;
+      $(`ex${i}`).setAttribute("r", 80 + 46 * f); $(`ex${i}`).style.opacity = (1 - f) * .45 * s.fan; });
+    $("ice").style.opacity = s.ice;
+    $("steam").style.opacity = s.steam * clamp(s.ice * 4, .25, 1);
+    $("drips").style.opacity = s.drip;
+    $("silentBadge").style.opacity = d.silent ? 1 : 0;
+
+    // indoor effects
+    $("heaterGlow").style.opacity = s.aux * .9;
+    $("heaterCoil").style.stroke = s.aux > .05 ? "#ea580c" : "";
+    $("plumes").style.opacity = s.dhw;
+    const lift = clamp((s.flow - s.room) / 12, 0, 1) * s.heat;
+    $("waves").style.opacity = lift; $("waves").style.stroke = tempColor(mix(s.flow, s.room, .3));
+    for (const w of $("waves").children) w.style.stroke = tempColor(mix(s.flow, s.room, .3));
+    $("tapDrops").style.opacity = clamp(s.tap / 2, 0, 1);
+    $("tapText").style.opacity = clamp(s.tap / 2, 0, 1);
+    $("tapText").textContent = `${nl(s.tap, 1)} L/min`;
+
+    // numbers glide to their new value; a value the gateway does not have shows as a dash
+    const L = d.labels, v = d.shown;
+    const deg = (x, digits = 1) => x === null ? "–" : `${x < 0 ? "−" : ""}${fmt(Math.abs(x), digits)}°`;
+    $("room").textContent = v.room === null ? "–" : deg(s.room);
+    $("roomSub").textContent = v.target === null ? L.room : `${L.room} · ${L.target} ${deg(v.target)}`;
+    const warming = (d.mode === "heating" || d.mode === "aux") && v.room !== null && v.target !== null && v.room < v.target - .1;
+    $("trend").style.opacity = warming ? 1 : 0;
+    $("trend").setAttribute("transform", `translate(${this.host.classList.contains("narrow") ? 820 : 742} 124)`);
+    $("outdoor").textContent = v.outdoor === null ? "–" : deg(s.outdoor);
+    $("flow").textContent = v.flow === null ? "–" : deg(s.flow, 0);
+    $("ret").textContent = v.return === null ? "–" : deg(s.ret, 0);
+    $("tank").textContent = v.tankTop === null ? "–" : deg(s.tankTop, 0);
+    $("pump").textContent = v.pump === null ? "" : `${Math.round(v.pump)}%`;
+    $("energy").style.display = v.cop === null ? "none" : "";
+    const air = s.airShare;
+    $("airBar").setAttribute("width", 520 * air);
+    $("airText").textContent = `${L.heat_from_air} ${Math.round(air * 100)}%`;
+    $("elecText").textContent = `${L.electricity} ${Math.round((1 - air) * 100)}%`;
+    $("cop").textContent = fmt(v.cop);
+    for (const [id, key] of [["tl2", "airIn"], ["pl1", "evaporation"], ["tr6", "compressorOut"], ["ph1", "condensation"], ["tr3", "liquid"]])
+      $(id).textContent = deg(v[key]);
+    this.hasTech = ["airIn", "evaporation", "compressorOut", "condensation", "liquid"].some((k) => v[k] !== null);
+    if (!this.hasTech) this.host.classList.remove("techon");
+
+    // status chip and the compressor line
+    if (this.mode !== d.mode) { this.mode = d.mode; this.setStatus(d.mode, L); }
+    $("power").textContent = d.mode === "defrost" ? L.defrost : d.mode === "standby" || d.mode === "aux" ? L.off : v.power === null ? "–" : `${fmt(s.power)} kW`;
+    $("powerSub").textContent = { defrost: L.reversed, aux: L.aux_only }[d.mode] ?? L.compressor;
+  }
+
+  setStatus(mode, L) {
+    const S = {
+      heating: ["#ef4444", '<path d="M-9 8c-4-8 4-12 2-20 6 4 10 10 8 18 2-2 3-5 3-8 4 4 4 12-2 16-4 2-9 1-11-6z" fill="#ef4444"/>'],
+      dhw: ["#f97316", '<path d="M0-13c-6 9-10 14-10 19a10 10 0 0 0 20 0c0-5-4-10-10-19z" fill="#f97316"/>'],
+      defrost: ["#38bdf8", '<g stroke="#38bdf8" stroke-width="3" stroke-linecap="round"><path d="M0-13V13M-11-6.5L11 6.5M-11 6.5L11-6.5"/></g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite" additive="sum"/>'],
+      aux: ["#f59e0b", '<path d="M3-13L-8 2h8l-4 11 12-16h-8z" fill="#f59e0b"/>'],
+      standby: ["#94a3b8", '<g fill="#94a3b8"><rect x="-8" y="-10" width="6" height="20" rx="2"/><rect x="2" y="-10" width="6" height="20" rx="2"/></g>'],
+    }[mode];
+    this.$("status").textContent = L[`status_${mode}`];
+    this.$("icon").innerHTML = S[1];
+    this.$("chipBox").style.stroke = S[0];
+  }
+}
+
+// ---------------- Homey ----------------
+const STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REFRESH_MS = 30_000;
+
+// Homey's background decides light or dark; without it, the system setting.
+function isDark() {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--homey-background-color").trim();
+  const m = bg.match(/^#([0-9a-f]{6})$/i) ?? null;
+  if (m) { const [r, g, b] = hex(bg); return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128; }
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+/** What the drawing needs from one API answer; a value the gateway does not have gets a neutral stand-in for the animation. */
+function drawingData({ mode, values: v, labels }) {
+  const flow = v.flow ?? 30, now = new Date();
+  return {
+    mode, labels, shown: v, dark: isDark(), silent: false,
+    hour: now.getHours() + now.getMinutes() / 60,
+    outdoor: v.outdoor ?? 5, room: v.room ?? 20, target: v.target ?? v.room ?? 20,
+    flow, ret: v.return ?? flow - 4, header: v.header ?? flow,
+    tankTop: v.tankTop ?? 45, tankBottom: v.tankBottom ?? v.tankTop ?? 45,
+    power: v.power ?? 0, pump: v.pump ?? (mode === "standby" ? 0 : 50), auxLevel: v.auxLevel ?? 0, tap: v.tap ?? 0,
+    cop: v.cop ?? 0,
+    // without an evaporator temperature no ice is drawn
+    pl1: v.evaporation ?? 5, tl2: v.airIn ?? v.outdoor ?? 5,
+    tr6: v.compressorOut ?? flow + 30, tr7: v.gas ?? flow + 25, tr3: v.liquid ?? flow, ph1: v.condensation ?? flow,
+  };
+}
+
+const widget = new Widget(document.getElementById("w"));
+let data = null;
+
+async function refresh() {
+  try {
+    const answer = await Homey.api("GET", "/");
+    language = answer.language;
+    for (const node of document.querySelectorAll("[data-label]")) node.textContent = answer.labels[node.dataset.label] ?? "";
+    const first = data === null;
+    data = drawingData(answer);
+    if (first) widget.jump(data);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// 30 frames a second is smooth enough for these movements and spares a phone's battery; a hidden page gets none.
+const FRAME_MS = 1000 / 30;
+let last = performance.now();
+function tick(now) {
+  if (now - last < FRAME_MS) return requestAnimationFrame(tick);
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (data) widget.frame(data, dt);
+  requestAnimationFrame(tick);
+}
+
+// A narrow dashboard column shows only the key numbers, larger.
+new ResizeObserver(([entry]) => widget.host.classList.toggle("narrow", entry.contentRect.width < 260)).observe(document.body);
+
+// biome-ignore lint/correctness/noUnusedVariables: Homey calls it once the widget is loaded.
+function onHomeyReady() {
+  refresh().finally(() => Homey.ready());
+  setInterval(refresh, REFRESH_MS);
+  requestAnimationFrame(tick);
+}
 </script>
 </body>
 </html>

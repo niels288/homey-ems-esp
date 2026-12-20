@@ -40,9 +40,11 @@ on a Homey Pro (Early 2023), the local one worked.
 
 ## Dashboard widget
 
-*Heat pump overview* draws the installation (outdoor unit, condenser, electric
-element, 3-way valve, hot water cylinder, buffer, floor heating, thermostat)
-with live values from the devices. Needs Homey 12.3 or newer.
+*Heat pump overview* draws the installation as a cross-section of the house:
+outdoor unit, refrigerant lines, indoor unit, cylinder, open header and floor
+heating, animated from the devices' values (fan, flows, 3-way valve, ice and
+defrosting, tap water, where the heat comes from). Tap the outdoor unit for
+the refrigerant temperatures. Needs Homey 12.3 or newer (ADR 0007).
 
 ## Develop
 
