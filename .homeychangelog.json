@@ -17,5 +17,9 @@
   "1.4.0": {
     "en": "A new overview widget: the house in cross-section, with the fan, refrigerant and water flows, 3-way valve and tap water moving to the heat pump's real values. Ice forms and melts off when the outdoor unit defrosts. Tap the outdoor unit for the refrigerant temperatures. A new reading 'Defrosting' can drive flows.",
     "nl": "Een nieuwe overzichtswidget: het huis in doorsnede, met ventilator, koudemiddel- en waterstromen, driewegklep en tapwater die bewegen op de echte waarden van de warmtepomp. IJs vormt zich en smelt weg als de buitenunit ontdooit. Tik op de buitenunit voor de koudemiddeltemperaturen. De nieuwe waarde 'Ontdooien' kun je in flows gebruiken."
+  },
+  "1.4.1": {
+    "en": "A new app icon and new store images that show the EMS-ESP gateway this app talks to.",
+    "nl": "Een nieuw app-icoon en nieuwe store-afbeeldingen die de EMS-ESP-gateway laten zien waarmee deze app praat."
   }
 }
