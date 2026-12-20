@@ -1,11 +1,3 @@
-Lees je warmtepomp of cv-ketel uit in Homey via een EMS-ESP-gateway.
+Lees en stuur je warmtepomp of cv-ketel in Homey via een EMS-ESP-gateway. EMS-ESP is open-source hardware en firmware, bijvoorbeeld van BBQKees, die aansluit op de EMS-bus van toestellen van Bosch, Buderus, Nefit, Junkers en Worcester. De app praat met de gateway in je lokale netwerk, vindt de warmtepomp, ketel en thermostaat op de bus en zet hun waarden in Homey, in de taal van de gateway, voor Flows, Insights en een dashboardwidget die de hele installatie aan het werk laat zien.
 
-EMS-ESP is een open-source gateway (bijvoorbeeld van BBQKees) die aansluit op de EMS-bus van warmtepompen en ketels van Bosch, Buderus, Nefit, Junkers en Worcester. Deze app praat rechtstreeks met de gateway via je lokale netwerk: geen MQTT-broker en geen handmatige koppeling.
-
-Vul het IP-adres van de gateway in en kies de apparaten op de bus, zoals de warmtepomp en de thermostaat. De app vraagt de gateway welke waarden er zijn en zet ze in Homey: temperaturen, vermogen, compressorstatus, energietellers en meer. Waarden verversen elke 30 seconden en zijn te gebruiken in Flows en Insights.
-
-De namen van de waarden volgen de taal die in de EMS-ESP-webinterface is ingesteld.
-
-De app leest vooral. Een paar instellingen om de warmtepomp op energieprijs te sturen kun je wijzigen, op het apparaat en met Flow-kaarten: extra warm water, alleen of geen bijverwarming, maximaal compressorvermogen, warmwatertemperatuur (comfort en eco), kamertemperatuur, offset op de stooklijn en warmwatermodus. Getallen blijven binnen veilige grenzen (bijvoorbeeld warm water 45–60 °C). Wijzigen vraagt het toegangstoken van de gateway (EMS-ESP-webinterface → Settings → Security → Manage Users → sleutelicoon bij een admin-gebruiker), dat je invult in de instellingen van het thermostaatapparaat. Het token wordt bewaard in die apparaatinstellingen op je Homey en gaat alleen naar je EMS-ESP-gateway in je lokale netwerk, wanneer je een instelling wijzigt. Zonder token leest de app alleen en verandert ze niets.
-
-Vereist: EMS-ESP 3.7 of nieuwer.
+Een instelling wijzigen, bijvoorbeeld extra warm water of de bijverwarming als je op energieprijs stuurt, vraagt het toegangstoken van de gateway, dat je aanmaakt in de EMS-ESP-webinterface onder Settings, Security, Manage Users. Je vult het in bij de apparaatinstellingen; het blijft op je Homey en gaat alleen naar je eigen gateway. Zonder token leest de app alleen, en elke waarde die ze kan wijzigen blijft binnen veilige grenzen. Vereist: EMS-ESP 3.7 of nieuwer.

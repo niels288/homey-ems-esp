@@ -4,12 +4,49 @@
 	"compatibility": ">=12.3.0",
 	"sdk": 3,
 	"platforms": ["local"],
-	"name": { "en": "EMS-ESP", "nl": "EMS-ESP" },
+	"name": {
+		"en": "EMS-ESP",
+		"nl": "EMS-ESP"
+	},
 	"description": {
 		"en": "Know what your heat pump is really doing.",
 		"nl": "Weet wat je warmtepomp écht doet."
 	},
 	"category": ["climate"],
+	"tags": {
+		"en": [
+			"EMS-ESP",
+			"EMS",
+			"heat pump",
+			"boiler",
+			"thermostat",
+			"Bosch",
+			"Buderus",
+			"Nefit",
+			"Junkers",
+			"Worcester",
+			"BBQKees",
+			"hot water",
+			"energy",
+			"COP"
+		],
+		"nl": [
+			"EMS-ESP",
+			"EMS",
+			"warmtepomp",
+			"cv-ketel",
+			"thermostaat",
+			"Bosch",
+			"Buderus",
+			"Nefit",
+			"Junkers",
+			"Worcester",
+			"BBQKees",
+			"warm water",
+			"energie",
+			"COP"
+		]
+	},
 	"permissions": [],
 	"brandColor": "#1F6FEB",
 	"images": {
@@ -18,12 +55,22 @@
 		"xlarge": "/assets/images/xlarge.png"
 	},
 	"api": {
-		"getDevices": { "method": "GET", "path": "/devices" },
-		"setHidden": { "method": "PUT", "path": "/hidden" }
+		"getDevices": {
+			"method": "GET",
+			"path": "/devices"
+		},
+		"setHidden": {
+			"method": "PUT",
+			"path": "/hidden"
+		}
 	},
-	"author": { "name": "niels288" },
+	"author": {
+		"name": "niels288"
+	},
 	"homepage": "https://github.com/niels288/homey-ems-esp",
 	"support": "https://github.com/niels288/homey-ems-esp/issues",
 	"source": "https://github.com/niels288/homey-ems-esp",
-	"bugs": { "url": "https://github.com/niels288/homey-ems-esp/issues" }
+	"bugs": {
+		"url": "https://github.com/niels288/homey-ems-esp/issues"
+	}
 }
