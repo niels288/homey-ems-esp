@@ -1,0 +1,189 @@
+"""Draws the two store images as SVG: the app image (what the app is for) and the driver image (the gateway alone).
+
+Run: python3 docs/store-images/draw.py -- writes both source.svg files; render.js turns them into the PNG sizes.
+"""
+import math
+import random
+from pathlib import Path
+
+HERE = Path(__file__).parent
+ROOT = HERE.parent.parent
+GATEWAY = (HERE / "gateway.svgfrag").read_text()
+FONT = "font-family='Inter,Segoe UI,Helvetica,Arial,sans-serif' font-weight='700'"
+
+
+def gradient(name, *stops, down=True):
+    end = 'x2="0" y2="1"' if down else 'x2="1" y2="0"'
+    body = "".join(f'<stop offset="{at}" stop-color="{color}"/>' for at, color in stops)
+    return f'<linearGradient id="{name}" x1="0" y1="0" {end}>{body}</linearGradient>'
+
+
+def svg(title, width, height, defs, body):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
+        f"<title>{title}</title><defs>{GATEWAY}{defs}</defs>{body}</svg>\n"
+    )
+
+
+def path(d, color, width, **more):
+    extra = " ".join(f'{key.replace("_", "-")}="{value}"' for key, value in more.items())
+    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round" {extra}/>'
+
+
+def outdoor_unit():
+    x, y, w, h, cx, cy, r = 70, 372, 300, 190, 178, 467, 78
+    blade = f"M{cx} {cy}C{cx-34} {cy-22} {cx-26} {cy-70} {cx+8} {cy-68}C{cx+26} {cy-52} {cx+18} {cy-20} {cx} {cy}Z"
+    out = [
+        f'<path d="M{x+40} {y+h}v34M{x+w-40} {y+h}v34" stroke="#3b4657" stroke-width="16"/>',
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="url(#unit)"/>',
+        f'<circle cx="{cx}" cy="{cy}" r="{r+6}" fill="#c3ccd8"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#26313f"/>',
+    ]
+    out += [f'<path d="{blade}" fill="#8b99ab" transform="rotate({turn} {cx} {cy})"/>' for turn in (15, 135, 255)]
+    out += [f'<circle cx="{cx}" cy="{cy}" r="{ring}" fill="none" stroke="#dfe5ec" stroke-width="2.5"/>' for ring in (30, 46, 62, 78)]
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="14" fill="#dfe5ec"/>')
+    out += [f'<path d="M290 {y+34+18*i}h56" stroke="#aeb9c7" stroke-width="5" stroke-linecap="round"/>' for i in range(5)]
+    # snow lying on top
+    out.append(f'<path d="M{x-4} {y+8}Q{x} {y-20} {x+50} {y-18}Q{x+150} {y-30} {x+230} {y-17}Q{x+w+2} {y-18} {x+w+4} {y+8}Q{x+w-20} {y+16} {x+w-60} {y+7}T{x+150} {y+9}T{x+60} {y+7}T{x-4} {y+8}Z" fill="#fff"/>')
+    return "".join(out)
+
+
+def small_gateway():
+    """The gateway at the scale of the indoor unit, with its cable to the unit's service jack and two down to the wall socket."""
+    return (
+        '<rect x="703" y="478" width="62" height="6" rx="2" fill="#a8713f"/>'
+        + path("M638 418C664 424 640 548 724 474", "#20242a", 3)
+        + path("M712 474C712 500 722 520 724 538", "#3b7ed0", 3)
+        + path("M728 474C738 500 736 520 736 538", "#20242a", 3)
+        + '<rect x="712" y="536" width="36" height="22" rx="4" fill="#fff" stroke="#cfc4b2" stroke-width="1.5"/>'
+        '<circle cx="724" cy="547" r="4" fill="#3b7ed0"/><circle cx="736" cy="547" r="4" fill="#20242a"/>'
+        '<use xlink:href="#gateway" transform="translate(708 469.5) scale(.15)"/>'
+    )
+
+
+def lens():
+    x, y, r = 838, 312, 138
+    s = 0.86
+    gx, gy = x - 143 * s, y - 14 * s
+
+    def at(px, py):
+        return gx + px * s, gy + py * s
+
+    (nx, ny), (sx, sy), (px, py) = at(46, 43), at(144, 38.5), at(162, 42.2)
+    cables = (
+        path(f"M{nx:.1f} {ny:.1f}C{nx:.1f} {ny+50:.1f} {nx+8:.1f} {ny+90:.1f} {nx+12:.1f} {y+r+10}", "#3b7ed0", 9)
+        + path(f"M{sx:.1f} {sy:.1f}C{sx-6:.1f} {sy+70:.1f} {sx-90:.1f} {sy+72:.1f} {x-r-10} {sy+58:.1f}", "#20242a", 7)
+        + path(f"M{px:.1f} {py:.1f}C{px+4:.1f} {py+50:.1f} {px+16:.1f} {py+90:.1f} {px+18:.1f} {y+r+10}", "#20242a", 7)
+    )
+    return (
+        f'<path d="M708 470L{x-124} {y+60}L{x+20} {y+136}L752 482Z" fill="#fff" opacity=".45"/>'
+        f'<clipPath id="lens"><circle cx="{x}" cy="{y}" r="{r}"/></clipPath>'
+        f'<circle cx="{x}" cy="{y+6}" r="{r+9}" fill="#5b3b1c" opacity=".28" filter="url(#soft)"/>'
+        f'<circle cx="{x}" cy="{y}" r="{r+9}" fill="#fff"/>'
+        f'<g clip-path="url(#lens)"><rect x="{x-r}" y="{y-r}" width="{2*r}" height="{2*r}" fill="url(#lensWall)"/>'
+        f'<rect x="{x-r}" y="{gy+62*s:.1f}" width="{2*r}" height="15" fill="#a8713f"/>'
+        f'<path d="M{x-r} {gy+62*s:.1f}V{gy+44*s:.1f}H{x+r}V{gy+62*s:.1f}Z" fill="#c99159"/>'
+        f'<g transform="translate({gx:.1f} {gy:.1f}) scale({s})"><use xlink:href="#gateway"/></g>{cables}'
+        f'<g transform="translate({gx:.1f} {gy:.1f}) scale({s})"><use xlink:href="#gwNetworkPlug"/><use xlink:href="#gwPowerPlug"/><use xlink:href="#gwServicePlug"/></g></g>'
+    )
+
+
+ICONS = {
+    "snow": '<path d="M0 -15V15M-13 -7.5L13 7.5M-13 7.5L13 -7.5M-5 -13L0 -8L5 -13M-5 13L0 8L5 13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    "drop": '<path d="M0 -16C8 -5 12 0 12 6A12 12 0 0 1 -12 6C-12 0 -8 -5 0 -16Z" fill="#fff"/>',
+    "bolt": '<path d="M4 -17L-11 3H-1L-4 17L11 -3H1Z" fill="#fff"/>',
+}
+
+
+def chip(x, y, width, icon, color, text):
+    return (
+        f'<rect x="{x}" y="{y+5}" width="{width}" height="68" rx="34" fill="#101a2c" opacity=".28" filter="url(#soft)"/>'
+        f'<rect x="{x}" y="{y}" width="{width}" height="68" rx="34" fill="#fff"/>'
+        f'<circle cx="{x+34}" cy="{y+34}" r="25" fill="{color}"/><g transform="translate({x+34} {y+34})">{ICONS[icon]}</g>'
+        f'<text x="{x+70}" y="{y+48}" {FONT} font-size="40" fill="#1b2638">{text}</text>'
+    )
+
+
+def cat():
+    return (
+        '<ellipse cx="885" cy="590" rx="78" ry="7" fill="#8a5a2c" opacity=".3"/>'
+        '<path d="M812 589C806 552 842 530 884 532C930 532 962 556 958 589Z" fill="#46505f"/>'
+        '<path d="M822 560L818 532L838 544Q848 540 858 544L876 531L875 562Q874 589 848 589Q822 589 822 560Z" fill="#525d6e"/>'
+        '<path d="M831 565q5 5 10 0M854 565q5 5 10 0" fill="none" stroke="#1f2733" stroke-width="2.5" stroke-linecap="round"/>'
+        '<path d="M845 573h6l-3 4Z" fill="#e59a86"/>'
+        + path("M952 572C966 590 930 594 880 585", "#3b4553", 15)
+    )
+
+
+def app_image():
+    random.seed(7)
+    spots = [(random.uniform(5, 425), random.uniform(5, 575)) for _ in range(62)]
+    flakes = "".join(
+        f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{random.uniform(1.8, 4.6):.1f}" fill="#fff" opacity="{random.uniform(.5, .95):.2f}"/>'
+        for x, y in spots
+        if not (25 < x < 220 and 250 < y < 350)  # behind the chip a flake looks like dirt on its edge
+    )
+    defs = (
+        gradient("sky", (0, "#16264f"), (0.55, "#46609c"), (1, "#e7a48c"))
+        + gradient("room", (0, "#ffe9c4"), (1, "#ffd59c"))
+        + gradient("lensWall", (0, "#fff3dc"), (1, "#ffe2b5"))
+        + gradient("unit", (0, "#fbfcfe"), (1, "#d5dce6"))
+        + gradient("floor", (0, "#ff9d4d"), (1, "#e96a2b"))
+        + '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>'
+    )
+    hills = '<path d="M0 478Q210 456 430 482V700H0Z" fill="#c3d0e8"/>'
+    snow = '<path d="M0 588Q200 566 430 582V700H0Z" fill="#f6f9fd"/>'
+    trees = "".join(
+        f'<path d="M{x} {y-h}L{x+h*.32:.0f} {y}H{x-h*.32:.0f}Z" fill="#2c4468"/><path d="M{x} {y-h}L{x+h*.13:.0f} {y-h*.6:.0f}Q{x} {y-h*.68:.0f} {x-h*.13:.0f} {y-h*.6:.0f}Z" fill="#eef3fa"/>'
+        for x, y, h in ((36, 500, 130), (92, 492, 90), (392, 500, 120))
+    )
+    house = (
+        '<path d="M452 222L1000 34V590H452Z" fill="url(#room)"/>'
+        '<rect x="430" y="590" width="570" height="110" fill="#8d6b52"/>'
+        '<rect x="452" y="590" width="548" height="12" fill="#c98d55"/>'
+        '<rect x="430" y="200" width="24" height="500" fill="#7c5a45"/>'
+        '<path d="M384 246L1000 34V-4L372 210Z" fill="#6b4636"/>'
+        '<path d="M368 214Q362 190 392 182L1000 -28V2L388 214Q376 222 368 214Z" fill="#fff"/>'
+    )
+    heating = "".join(
+        f'<circle cx="{x}" cy="648" r="15" fill="#ffb26b" opacity=".35"/><circle cx="{x}" cy="648" r="10" fill="#f0702f"/><circle cx="{x}" cy="648" r="5" fill="#ffd9b0"/>'
+        for x in range(500, 1000, 50)
+    )
+    warmth = "".join(path(f"M{x} 578q-9 -11 0 -22t0 -22", "#f0702f", 5, opacity=".55") for x in (575, 780))
+    refrigerant = path("M366 520H520V462", "#b5653a", 10) + path("M366 542H546V462", "#d08a55", 8)
+    water = path("M600 462V640", "#e8602c", 12) + path("M650 462V640", "#4a86d8", 12)
+    indoor = (
+        '<rect x="496" y="266" width="176" height="212" rx="12" fill="#9b6a3a" opacity=".3" filter="url(#soft)"/>'
+        '<rect x="492" y="254" width="176" height="212" rx="12" fill="url(#unit)" stroke="#c5ceda" stroke-width="1.5"/>'
+        '<rect x="510" y="396" width="140" height="44" rx="8" fill="#222b38"/>'
+        '<rect x="520" y="404" width="52" height="28" rx="4" fill="#a9d98a"/>'
+        '<path d="M526 426V420M535 426V415M544 426V410M553 426V417M562 426V412" stroke="#3c6030" stroke-width="4.5"/>'
+        '<circle cx="606" cy="418" r="13" fill="#0f141b" stroke="#566274" stroke-width="2"/>'
+        '<circle cx="638" cy="418" r="4" fill="#05070a" stroke="#566274" stroke-width="1.5"/>'
+    )
+    body = (
+        '<rect width="1000" height="700" fill="url(#sky)"/>'
+        + hills + trees + snow + flakes + house + heating + warmth + refrigerant + water + indoor + outdoor_unit()
+        + cat() + lens() + small_gateway()
+        + chip(40, 266, 166, "snow", "#3f7fd6", "−3°")
+        + chip(500, 176, 160, "bolt", "#18a35b", "4.2×")
+        + chip(690, 614, 166, "drop", "#ee6a2c", "35°")
+    )
+    return svg("A heat pump in winter, read by the EMS-ESP gateway", 1000, 700, defs, body)
+
+
+def driver_image():
+    defs = '<filter id="soft" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>'
+    scale = 3.05
+    body = (
+        '<rect width="1000" height="1000" fill="#fff"/>'
+        f'<g transform="translate({500-143*scale:.1f} {500-18*scale:.1f}) scale({scale})">'
+        '<path d="M8 60H236L286 36V46L240 70H14Z" fill="#1b2638" opacity=".32" filter="url(#soft)" transform="translate(0 2)"/>'
+        '<use xlink:href="#gateway"/></g>'
+    )
+    return svg("EMS-ESP gateway", 1000, 1000, defs, body)
+
+
+if __name__ == "__main__":
+    (ROOT / "assets/images/source.svg").write_text(app_image())
+    (ROOT / "drivers/ems-device/assets/images/source.svg").write_text(driver_image())

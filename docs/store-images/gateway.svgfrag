@@ -40,8 +40,10 @@
     <g id="gateway">
       <!-- top and right side along one depth vector (+50, -25): the same 2:1 receding slope as the scenes it sits
            in, so the box lies flat on its surface instead of tilting up -->
-      <path d="M6 0H230L280 -25H56Z" fill="url(#gwTop)" stroke="#cdd2d8" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M234 3L280 -21Q286 -24 286 -18V31Q286 35 282 37L236 61Z" fill="url(#gwSide)" stroke="#c3c9d0" stroke-width="1" stroke-linejoin="round"/>
+      <!-- the front's rounded outline (r 12) swept back: silhouette, flat top, then the rounded edge between top and side -->
+      <path d="M6.6 1.3L56.6 -23.7Q59 -25 62 -25H274A12 12 0 0 1 286 -13V25A12 12 0 0 1 279.4 35.7L229.4 60.7L200 40Z" fill="url(#gwSide)" stroke="#c3c9d0" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M6.6 1.3L56.6 -23.7Q59 -25 62 -25H274L224 0H12Z" fill="url(#gwTop)"/>
+      <path d="M224 0L274 -25A12 12 0 0 1 286 -13L236 12Z" fill="#e4e8ed"/>
       <!-- front -->
       <rect x="0" y="0" width="236" height="62" rx="12" fill="url(#gwFront)" stroke="#c9ced5" stroke-width="1.5"/>
       <rect x="16" y="10" width="204" height="42" rx="6" fill="#e3e6ea" stroke="#c3c9d0" stroke-width="1.5"/>
