@@ -22,6 +22,8 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	async onSettings({ newSettings, changedKeys }) {
+		// Stopped first: a poll still in flight must not bring the old address or name back.
+		this.#stop();
 		// The user's address wins: forget the old gateway's name, or the device would go back to it.
 		if (changedKeys.includes("host")) await this.setStoreValue("gateway", null);
 		// Not awaited: Homey saves the new settings only after onSettings returns.
@@ -58,13 +60,17 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	async onDeleted() {
+		this.#stop();
+	}
+
+	#stop() {
 		this.#run++;
 		this.homey.clearTimeout(this.#timer);
 	}
 
 	async #start({ host, poll_interval }) {
-		const run = ++this.#run;
-		this.homey.clearTimeout(this.#timer);
+		this.#stop();
+		const run = this.#run;
 		const gateway = new Gateway(host);
 		const { type } = this.getData();
 		let capabilities;
@@ -193,7 +199,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		if (!address || run !== this.#run) return false;
 		this.log(`${this.getStoreValue("gateway")} moved to ${address}`);
 		await this.setSettings({ host: address });
-		await this.#start(this.getSettings());
+		if (run === this.#run) await this.#start(this.getSettings());
 		return true;
 	}
 
