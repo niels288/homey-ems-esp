@@ -43,12 +43,12 @@ def outdoor_unit():
     out.append(f'<circle cx="{cx}" cy="{cy}" r="14" fill="#dfe5ec"/>')
     out += [f'<path d="M290 {y+34+18*i}h56" stroke="#aeb9c7" stroke-width="5" stroke-linecap="round"/>' for i in range(5)]
     # the feet stand in the snow, not on it
-    out += [f'<path d="M{foot-24} 600C{foot-13} 586 {foot+13} 586 {foot+24} 600Z" fill="#f6f9fd"/>' for foot in (x + 40, x + w - 40)]
+    out += [f'<path d="M{foot-30} 610C{foot-16} 583 {foot+16} 583 {foot+30} 610Z" fill="#f6f9fd"/>' for foot in (x + 40, x + w - 40)]
     # the snow wraps the corners and hangs over the front edge; the copy below it is its shaded underside
     snow = (
         "M64 382C58 352 84 346 118 346C170 346 190 337 230 337C280 337 290 345 322 345C356 345 382 354 376 382"
-        "C376 394 360 396 350 388C340 380 326 378 314 384C302 390 288 390 276 384C262 377 244 377 230 384"
-        "C216 391 202 391 188 384C174 377 158 377 146 384C134 391 122 391 110 384C100 378 92 380 86 388C78 396 64 394 64 382Z"
+        "C373 396 360 396 350 388C340 380 326 378 314 384C302 390 288 390 276 384C262 377 244 377 230 384"
+        "C216 391 202 391 188 384C174 377 158 377 146 384C134 391 122 391 110 384C100 378 92 380 86 388C80 396 66 393 64 382Z"
     )
     out.append(f'<path d="{snow}" fill="#a9bbd6" transform="translate(0 4)"/><path d="{snow}" fill="#fff"/>')
     return "".join(out)
