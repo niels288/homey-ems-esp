@@ -29,5 +29,9 @@
   "1.5.0": {
     "en": "The app finds the EMS-ESP gateway on your network; entering its IP address is only needed when it does not. When the gateway gets a new IP address, your devices follow it. Tidier store images.",
     "nl": "De app vindt de EMS-ESP-gateway in je netwerk; het IP-adres invullen hoeft alleen nog als dat niet lukt. Krijgt de gateway een ander IP-adres, dan volgen je apparaten vanzelf. Nettere store-afbeeldingen."
+  },
+  "1.5.1": {
+    "en": "Clearer first step when adding a device: choose the gateway found, or enter its address.",
+    "nl": "Duidelijkere eerste stap bij het toevoegen van een apparaat: kies de gevonden gateway, of vul het adres in."
   }
 }
