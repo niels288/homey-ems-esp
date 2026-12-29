@@ -3,14 +3,15 @@
 </div>
 <form id="form" class="homey-form">
   <label class="homey-form-label" for="host" data-i18n="pair.host_label">Gateway IP</label>
-  <input class="homey-form-input" id="host" type="text" placeholder="192.168.1.253" required />
+  <input class="homey-form-input" id="host" style="margin-bottom: 12px" type="text" placeholder="192.168.1.253" required />
   <button class="homey-button-primary-full" type="submit" data-i18n="pair.connect">Connect</button>
 </form>
 <script type="application/javascript">
   function connect(host) {
     Homey.showLoadingOverlay();
     Homey.emit("host", host)
-      .then(() => Homey.nextView())
+      // Not navigation.next in the manifest: Homey then adds a Next button that skips choosing a gateway.
+      .then(() => Homey.showView("list_devices"))
       .catch((err) => Homey.alert(err.message))
       .finally(() => Homey.hideLoadingOverlay());
   }

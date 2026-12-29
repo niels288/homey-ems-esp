@@ -10,7 +10,7 @@
 		"xlarge": "{{driverAssetsPath}}/images/xlarge.png"
 	},
 	"pair": [
-		{ "id": "host", "navigation": { "next": "list_devices" } },
+		{ "id": "host" },
 		{
 			"id": "list_devices",
 			"template": "list_devices",
