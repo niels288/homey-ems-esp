@@ -32,19 +32,23 @@ def path(d, color, width, **more):
 
 
 def outdoor_unit():
-    x, y, w, h, cx, cy, r = 70, 372, 300, 190, 178, 467, 78
-    blade = f"M{cx} {cy}C{cx-34} {cy-22} {cx-26} {cy-70} {cx+8} {cy-68}C{cx+26} {cy-52} {cx+18} {cy-20} {cx} {cy}Z"
+    x, y, w, h, cx, cy, r = 70, 372, 300, 190, 178, 472, 70
+    blade = f"M{cx} {cy}C{cx-31} {cy-20} {cx-23} {cy-63} {cx+7} {cy-61}C{cx+23} {cy-47} {cx+16} {cy-18} {cx} {cy}Z"
     out = [
         f'<path d="M{x+40} {y+h}v34M{x+w-40} {y+h}v34" stroke="#3b4657" stroke-width="16"/>',
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="url(#unit)"/>',
         f'<circle cx="{cx}" cy="{cy}" r="{r+6}" fill="#c3ccd8"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#26313f"/>',
     ]
     out += [f'<path d="{blade}" fill="#8b99ab" transform="rotate({turn} {cx} {cy})"/>' for turn in (15, 135, 255)]
-    out += [f'<circle cx="{cx}" cy="{cy}" r="{ring}" fill="none" stroke="#dfe5ec" stroke-width="2.5"/>' for ring in (30, 46, 62, 78)]
+    out += [f'<circle cx="{cx}" cy="{cy}" r="{ring}" fill="none" stroke="#dfe5ec" stroke-width="2.5"/>' for ring in (28, 42, 56, 70)]
     out.append(f'<circle cx="{cx}" cy="{cy}" r="14" fill="#dfe5ec"/>')
     out += [f'<path d="M290 {y+34+18*i}h56" stroke="#aeb9c7" stroke-width="5" stroke-linecap="round"/>' for i in range(5)]
-    # snow lying on top
-    out.append(f'<path d="M{x-4} {y+8}Q{x} {y-20} {x+50} {y-18}Q{x+150} {y-30} {x+230} {y-17}Q{x+w+2} {y-18} {x+w+4} {y+8}Q{x+w-20} {y+16} {x+w-60} {y+7}T{x+150} {y+9}T{x+60} {y+7}T{x-4} {y+8}Z" fill="#fff"/>')
+    # the snow wraps the corners and hangs over the front edge; the copy below it is its shaded underside
+    snow = (
+        "M66 382C62 354 84 347 112 350C172 337 270 337 330 349C358 346 378 354 374 382Q372 398 356 386Q340 376 322 385"
+        "Q302 398 284 385Q262 377 240 384Q214 394 196 384Q172 376 148 384Q128 398 110 385Q96 377 86 387Q70 398 66 382Z"
+    )
+    out.append(f'<path d="{snow}" fill="#a9bbd6" transform="translate(0 5)"/><path d="{snow}" fill="#fff"/>')
     return "".join(out)
 
 
@@ -121,14 +125,15 @@ def app_image():
     flakes = "".join(
         f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{random.uniform(1.8, 4.6):.1f}" fill="#fff" opacity="{random.uniform(.5, .95):.2f}"/>'
         for x, y in spots
-        if not (25 < x < 220 and 250 < y < 350)  # behind the chip a flake looks like dirt on its edge
+        # half hidden behind the chip or the unit's snow, a flake looks like dirt on the edge
+        if not (25 < x < 220 and 250 < y < 350 or 55 < x < 385 and 330 < y < 400)
     )
     defs = (
         gradient("sky", (0, "#16264f"), (0.55, "#46609c"), (1, "#e7a48c"))
         + gradient("room", (0, "#ffe9c4"), (1, "#ffd59c"))
         + gradient("lensWall", (0, "#fff3dc"), (1, "#ffe2b5"))
         + gradient("unit", (0, "#fbfcfe"), (1, "#d5dce6"))
-        + gradient("floor", (0, "#ff9d4d"), (1, "#e96a2b"))
+        + '<linearGradient id="cooling" gradientUnits="userSpaceOnUse" x1="955" y1="0" x2="665" y2="0"><stop offset="0" stop-color="#e8602c"/><stop offset=".5" stop-color="#b877a0"/><stop offset="1" stop-color="#4a86d8"/></linearGradient>'
         + '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>'
     )
     hills = '<path d="M0 478Q210 456 430 482V700H0Z" fill="#c3d0e8"/>'
@@ -145,13 +150,14 @@ def app_image():
         '<path d="M384 246L1000 34V-4L372 210Z" fill="#6b4636"/>'
         '<path d="M368 214Q362 190 392 182L1000 -28V2L388 214Q376 222 368 214Z" fill="#fff"/>'
     )
-    heating = "".join(
-        f'<circle cx="{x}" cy="648" r="15" fill="#ffb26b" opacity=".35"/><circle cx="{x}" cy="648" r="10" fill="#f0702f"/><circle cx="{x}" cy="648" r="5" fill="#ffd9b0"/>'
-        for x in range(500, 1000, 50)
+    # one closed circuit: supply down and along the bottom, round the bend, back along the top to the return
+    heating = (
+        path("M665 632H935A20 20 0 0 1 935 672", "url(#cooling)", 12)
+        + path("M600 462V657Q600 672 615 672H935", "#e8602c", 12)
+        + path("M650 462V617Q650 632 665 632", "#4a86d8", 12)
     )
     warmth = "".join(path(f"M{x} 578q-9 -11 0 -22t0 -22", "#f0702f", 5, opacity=".55") for x in (575, 780))
     refrigerant = path("M366 520H520V462", "#b5653a", 10) + path("M366 542H546V462", "#d08a55", 8)
-    water = path("M600 462V640", "#e8602c", 12) + path("M650 462V640", "#4a86d8", 12)
     indoor = (
         '<rect x="496" y="266" width="176" height="212" rx="12" fill="#9b6a3a" opacity=".3" filter="url(#soft)"/>'
         '<rect x="492" y="254" width="176" height="212" rx="12" fill="url(#unit)" stroke="#c5ceda" stroke-width="1.5"/>'
@@ -163,11 +169,11 @@ def app_image():
     )
     body = (
         '<rect width="1000" height="700" fill="url(#sky)"/>'
-        + hills + trees + snow + flakes + house + heating + warmth + refrigerant + water + indoor + outdoor_unit()
+        + hills + trees + snow + flakes + house + heating + warmth + refrigerant + indoor + outdoor_unit()
         + cat() + lens() + small_gateway()
         + chip(40, 266, 166, "snow", "#3f7fd6", "−3°")
         + chip(500, 176, 160, "bolt", "#18a35b", "4.2×")
-        + chip(690, 614, 166, "drop", "#ee6a2c", "35°")
+        + chip(436, 618, 150, "drop", "#ee6a2c", "35°")
     )
     return svg("A heat pump in winter, read by the EMS-ESP gateway", 1000, 700, defs, body)
 
