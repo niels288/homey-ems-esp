@@ -1,17 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
-  <title>Heat pump indoor unit with its EMS-ESP gateway</title>
-  <!-- The indoor unit seen from the right, its control panel with the service jack, and the cable to the service
-       jack on the front of the small gateway. Both boxes share one 2:1 depth direction. Line work only. -->
-  <g fill="none" stroke="#000" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M120 150H480V700H120Z"/>
-    <path d="M120 150L230 95H590L480 150"/>
-    <path d="M480 700L590 645V95"/>
-    <path d="M160 540H440V620H160Z"/>
-    <circle cx="410" cy="580" r="10"/>
-    <path d="M410 600C410 680 500 700 520 780C535 850 560 880 610 850"/>
-    <path d="M560 790L650 745H920L830 790Z"/>
-    <path d="M560 790H830V880H560Z"/>
-    <path d="M830 880L920 835V745"/>
-    <circle cx="625" cy="835" r="12"/>
+  <title>EMS-ESP gateway</title>
+  <!-- The gateway from the right, with its network port and the cable to the heating system. Drawn higher than it is,
+       to fill the canvas and stay readable when small. Line work only. -->
+  <g fill="none" stroke="#000" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 310L270 180H920L700 310Z"/>
+    <path d="M40 310H700V620H40Z"/>
+    <path d="M700 620L920 490V180"/>
+    <path d="M140 430H190V390H270V430H320V540H140Z"/>
+    <circle cx="530" cy="465" r="62"/>
+    <path d="M530 527V730Q530 850 650 850H920"/>
   </g>
 </svg>

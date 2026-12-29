@@ -21,5 +21,9 @@
   "1.4.1": {
     "en": "A new app icon and new store images that show the EMS-ESP gateway this app talks to.",
     "nl": "Een nieuw app-icoon en nieuwe store-afbeeldingen die de EMS-ESP-gateway laten zien waarmee deze app praat."
+  },
+  "1.4.2": {
+    "en": "The app has its own logo, and new store images: a heat pump on a winter evening, and the EMS-ESP gateway on its own.",
+    "nl": "De app heeft een eigen logo en nieuwe store-afbeeldingen: een warmtepomp op een winteravond, en de EMS-ESP-gateway apart."
   }
 }

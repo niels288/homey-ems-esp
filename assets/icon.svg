@@ -1,16 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
   <title>EMS-ESP</title>
-  <!-- The EMS-ESP gateway seen from the front, a little from the right and above: its box, and on the front the
-       network port, the EMS bus terminal, the service jack and the power jack. One depth direction (+150, -75), the
-       same 2:1 slope as the driver icon and the store images. Line work only, no fills. -->
-  <g fill="none" stroke="#000" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M90 440L240 365H880L730 440Z"/>
-    <path d="M90 440H730V660H90Z"/>
-    <path d="M730 660L880 585V365"/>
-    <path d="M170 510H270V600H170Z M200 510V490H240V510"/>
-    <path d="M330 500H430V610H330Z M330 555H430"/>
-    <circle cx="500" cy="555" r="26"/>
-    <path d="M570 510H660V600H570Z"/>
-    <circle cx="615" cy="555" r="14"/>
-  </g>
+  <!-- The app's logo: the roof of a house running on into a floor heating loop, in one line. No text: Homey shows the name next to it. -->
+  <path d="M100 400L441 108Q480 76 519 108L826 372Q860 402 860 446Q860 530 776 530H290a80 80 0 0 0 0 160H780a80 80 0 0 1 0 160H100" fill="none" stroke="#000" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
