@@ -8,6 +8,7 @@
 | **Meta** | What EMS-ESP says about an entity: `type`, `uom`, `fullname`, `writeable`, `min`/`max`, `enum`. Comes with every entity in `GET /api/<device>/entities` (EMS-ESP 3.7+). |
 | **Reading** | An entity that is not `writeable`. Everything the app exposes is a reading, except the settings. |
 | **Discovery** | Turning the entity list plus meta into Homey capabilities; runs on device init, so new firmware entities appear without re-pairing. |
+| **Gateway name** | The `<hostname>.local` a gateway announces over mDNS. A device remembers it to find its gateway back at a new IP address (ADR 0008). |
 | **Hidden value** | An entity the user chose not to show; its key is kept in the device store, and discovery skips it (ADR 0002). |
 | **COP** | Coefficient of performance: heat supplied ÷ electricity consumed (aux heater included), from the gateway's own counters (ADR 0003). |
 | **Setting** | A writeable entity Homey may change, from an allowlist per device type (`SETTINGS` in `lib/capabilities.js`): a **switch** (on/off), a **setpoint** (number within the app's own limits) or a **mode** (picker over the gateway's enum). Needs the gateway's access token (ADR 0004, 0006). |

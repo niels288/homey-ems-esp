@@ -1,0 +1,13 @@
+{
+	"type": "mdns-sd",
+	"mdns-sd": { "name": "http", "protocol": "tcp" },
+	"id": "{{txt.address}}",
+	"conditions": [
+		[
+			{
+				"field": "txt.address",
+				"match": { "type": "regex", "value": "\\.local$" }
+			}
+		]
+	]
+}

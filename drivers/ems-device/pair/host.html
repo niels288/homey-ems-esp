@@ -1,15 +1,42 @@
+<div id="found">
+  <p id="status" data-i18n="pair.searching">Searching for gateways on your network…</p>
+</div>
 <form id="form" class="homey-form">
   <label class="homey-form-label" for="host" data-i18n="pair.host_label">Gateway IP</label>
   <input class="homey-form-input" id="host" type="text" placeholder="192.168.1.253" required />
   <button class="homey-button-primary-full" type="submit" data-i18n="pair.connect">Connect</button>
 </form>
 <script type="application/javascript">
-  document.getElementById("form").addEventListener("submit", (event) => {
-    event.preventDefault();
+  function connect(host) {
     Homey.showLoadingOverlay();
-    Homey.emit("host", document.getElementById("host").value)
+    Homey.emit("host", host)
       .then(() => Homey.nextView())
       .catch((err) => Homey.alert(err.message))
       .finally(() => Homey.hideLoadingOverlay());
+  }
+
+  function gatewayButton({ name, host }) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "homey-button-primary-full";
+    button.style.marginBottom = "12px";
+    button.textContent = `${name} (${host})`;
+    button.addEventListener("click", () => connect(host));
+    return button;
+  }
+
+  document.getElementById("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    connect(document.getElementById("host").value);
   });
+
+  // A failed search must not stand in the way of typing the address.
+  Homey.emit("gateways")
+    .catch(() => [])
+    .then((gateways) => {
+      document.getElementById("status").textContent = Homey.__(
+        gateways.length ? "pair.found" : "pair.none_found",
+      );
+      document.getElementById("found").append(...gateways.map(gatewayButton));
+    });
 </script>
