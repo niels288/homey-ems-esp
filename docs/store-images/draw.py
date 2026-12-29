@@ -2,7 +2,6 @@
 
 Run: python3 docs/store-images/draw.py -- writes both source.svg files; render.js turns them into the PNG sizes.
 """
-import math
 import random
 from pathlib import Path
 
@@ -12,10 +11,9 @@ GATEWAY = (HERE / "gateway.svgfrag").read_text()
 FONT = "font-family='Inter,Segoe UI,Helvetica,Arial,sans-serif' font-weight='700'"
 
 
-def gradient(name, *stops, down=True):
-    end = 'x2="0" y2="1"' if down else 'x2="1" y2="0"'
+def gradient(name, *stops):
     body = "".join(f'<stop offset="{at}" stop-color="{color}"/>' for at, color in stops)
-    return f'<linearGradient id="{name}" x1="0" y1="0" {end}>{body}</linearGradient>'
+    return f'<linearGradient id="{name}" x1="0" y1="0" x2="0" y2="1">{body}</linearGradient>'
 
 
 def svg(title, width, height, defs, body):
