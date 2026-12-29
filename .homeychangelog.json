@@ -27,7 +27,7 @@
     "nl": "De app heeft een eigen logo en nieuwe store-afbeeldingen: een warmtepomp op een winteravond, en de EMS-ESP-gateway apart."
   },
   "1.5.0": {
-    "en": "The app finds the EMS-ESP gateway on your network; entering its IP address is only needed when it does not. When the gateway gets a new IP address, your devices follow it.",
-    "nl": "De app vindt de EMS-ESP-gateway in je netwerk; het IP-adres invullen hoeft alleen nog als dat niet lukt. Krijgt de gateway een ander IP-adres, dan volgen je apparaten vanzelf."
+    "en": "The app finds the EMS-ESP gateway on your network; entering its IP address is only needed when it does not. When the gateway gets a new IP address, your devices follow it. Tidier store images.",
+    "nl": "De app vindt de EMS-ESP-gateway in je netwerk; het IP-adres invullen hoeft alleen nog als dat niet lukt. Krijgt de gateway een ander IP-adres, dan volgen je apparaten vanzelf. Nettere store-afbeeldingen."
   }
 }
