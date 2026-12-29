@@ -189,14 +189,15 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.setStoreValue("gateway", name);
 	}
 
-	/** After a failed request: restarts on the gateway's new address if it has one. Returns whether it did. */
+	/** After a failed request: restarts on the gateway's new address if it has one. Returns whether the failure needs no more handling: moved, or a newer run took over. */
 	async #followGateway(run) {
 		const address = await movedTo(announced(this.homey), {
 			name: this.getStoreValue("gateway"),
 			host: this.getSetting("host"),
 			type: this.getData().type,
 		});
-		if (!address || run !== this.#run) return false;
+		if (run !== this.#run) return true;
+		if (!address) return false;
 		this.log(`${this.getStoreValue("gateway")} moved to ${address}`);
 		await this.setSettings({ host: address });
 		if (run === this.#run) await this.#start(this.getSettings());
