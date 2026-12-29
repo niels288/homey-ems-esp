@@ -1,15 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
   <title>EMS-ESP</title>
-  <!-- A house with the heat pump's fan in it: what the app is about, in shapes that survive the smallest size. Line work only. -->
-  <defs>
-    <path id="blade" d="M462 537C405 480 400 385 470 335C570 335 605 420 523 564"/>
-  </defs>
-  <g fill="none" stroke="#000" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M40 440L480 60L920 440"/>
-    <path d="M140 365V900H820V365"/>
-    <circle cx="480" cy="580" r="46"/>
-    <use href="#blade"/>
-    <use href="#blade" transform="rotate(120 480 580)"/>
-    <use href="#blade" transform="rotate(240 480 580)"/>
-  </g>
+  <!-- The app's logo: the roof of a house running on into a floor heating loop, in one line. No text: Homey shows the name next to it. -->
+  <path d="M100 400L441 108Q480 76 519 108L826 372Q860 402 860 446Q860 530 776 530H290a80 80 0 0 0 0 160H780a80 80 0 0 1 0 160H100" fill="none" stroke="#000" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
