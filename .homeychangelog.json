@@ -25,5 +25,9 @@
   "1.4.2": {
     "en": "The app has its own logo, and new store images: a heat pump on a winter evening, and the EMS-ESP gateway on its own.",
     "nl": "De app heeft een eigen logo en nieuwe store-afbeeldingen: een warmtepomp op een winteravond, en de EMS-ESP-gateway apart."
+  },
+  "1.4.3": {
+    "en": "Tidier store images.",
+    "nl": "Nettere store-afbeeldingen."
   }
 }

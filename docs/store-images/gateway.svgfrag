@@ -41,7 +41,7 @@
       <!-- top and right side along one depth vector (+50, -25): the same 2:1 receding slope as the scenes it sits
            in, so the box lies flat on its surface instead of tilting up -->
       <!-- the front's rounded outline (r 12) swept back: silhouette, flat top, then the rounded edge between top and side -->
-      <path d="M6.6 1.3L56.6 -23.7Q59 -25 62 -25H274A12 12 0 0 1 286 -13V25A12 12 0 0 1 279.4 35.7L229.4 60.7L200 40Z" fill="url(#gwSide)" stroke="#c3c9d0" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M6.6 1.3L56.6 -23.7Q59 -25 62 -25H274A12 12 0 0 1 286 -13V25A12 12 0 0 1 279.4 35.7L229.4 60.7L200 40Z" fill="url(#gwSide)" stroke="#c9ced5" stroke-width="1.5" stroke-linejoin="round"/>
       <path d="M6.6 1.3L56.6 -23.7Q59 -25 62 -25H274L224 0H12Z" fill="url(#gwTop)"/>
       <path d="M224 0L274 -25A12 12 0 0 1 286 -13L236 12Z" fill="#e4e8ed"/>
       <!-- front -->
@@ -54,7 +54,7 @@
       <rect x="52" y="20" width="8" height="5" fill="#1d2228"/>
       <rect x="84" y="31" width="20" height="7" rx="3.5" fill="#2a3038"/>
       <rect x="114" y="16" width="24" height="18" rx="2" fill="url(#gwTerm)"/>
-      <rect x="114" y="32" width="24" height="20" rx="2" fill="url(#gwTerm)"/>
+      <rect x="114" y="32" width="24" height="18" rx="2" fill="url(#gwTerm)"/>
       <circle cx="120" cy="24" r="3.6" fill="#b9bec5" stroke="#8a929c"/><circle cx="132" cy="24" r="3.6" fill="#b9bec5" stroke="#8a929c"/>
       <rect x="116.5" y="38" width="7" height="9" fill="#9e2d14"/><rect x="128.5" y="38" width="7" height="9" fill="#9e2d14"/>
       <circle cx="154" cy="33" r="6.5" fill="#20252b"/><circle cx="154" cy="33" r="2.4" fill="#5b636d"/>
