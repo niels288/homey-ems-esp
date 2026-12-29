@@ -1,6 +1,9 @@
 {
 	"pair": {
-		"host_label": "IP-adres van je EMS-ESP-gateway",
+		"searching": "Zoeken naar gateways in je netwerk…",
+		"found": "Gevonden in je netwerk:",
+		"none_found": "Geen gateway gevonden in je netwerk. Vul hieronder het IP-adres in.",
+		"host_label": "Of vul het IP-adres van je EMS-ESP-gateway in",
 		"connect": "Verbinden",
 		"no_devices": "De gateway antwoordt, maar ziet geen EMS-apparaten op de bus."
 	},

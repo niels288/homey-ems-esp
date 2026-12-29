@@ -6,6 +6,7 @@ const {
 	isSetting,
 } = require("../../lib/capabilities");
 const { windowCop } = require("../../lib/cop");
+const { announced, movedTo } = require("../../lib/finder");
 
 const RETRY_DISCOVERY_MS = 60_000;
 
@@ -20,7 +21,11 @@ module.exports = class EmsDevice extends Homey.Device {
 		await this.#start(this.getSettings());
 	}
 
-	async onSettings({ newSettings }) {
+	async onSettings({ newSettings, changedKeys }) {
+		// Stopped first: a poll still in flight must not bring the old address or name back.
+		this.#stop();
+		// The user's address wins: forget the old gateway's name, or the device would go back to it.
+		if (changedKeys.includes("host")) await this.setStoreValue("gateway", null);
 		// Not awaited: Homey saves the new settings only after onSettings returns.
 		this.#start(newSettings).catch(this.error);
 	}
@@ -55,13 +60,17 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	async onDeleted() {
+		this.#stop();
+	}
+
+	#stop() {
 		this.#run++;
 		this.homey.clearTimeout(this.#timer);
 	}
 
 	async #start({ host, poll_interval }) {
-		const run = ++this.#run;
-		this.homey.clearTimeout(this.#timer);
+		this.#stop();
+		const run = this.#run;
 		const gateway = new Gateway(host);
 		const { type } = this.getData();
 		let capabilities;
@@ -72,7 +81,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			);
 			capabilities = await this.#syncCapabilities(capabilities);
 		} catch (err) {
-			if (run !== this.#run) return;
+			if (run !== this.#run || (await this.#followGateway(run))) return;
 			await this.setUnavailable(describeError(err, this.#translate)).catch(
 				this.error,
 			);
@@ -85,7 +94,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		if (run !== this.#run) return;
 		this.log(`${type}: ${capabilities.length} capabilities`);
 		const poll = async () => {
-			await this.#update(gateway, type, capabilities);
+			await this.#update(gateway, type, capabilities, run);
 			if (run !== this.#run) return;
 			this.#timer = this.homey.setTimeout(poll, poll_interval * 1000);
 		};
@@ -171,6 +180,30 @@ module.exports = class EmsDevice extends Homey.Device {
 		}
 	}
 
+	// The name outlives an address change, so it is kept while the gateway still answers here.
+	async #learnGatewayName(host) {
+		const name = announced(this.homey).find(
+			({ address }) => address === host,
+		)?.id;
+		if (name && name !== this.getStoreValue("gateway"))
+			await this.setStoreValue("gateway", name);
+	}
+
+	/** After a failed request: restarts on the gateway's new address if it has one. Returns whether the failure needs no more handling: moved, or a newer run took over. */
+	async #followGateway(run) {
+		const address = await movedTo(announced(this.homey), {
+			name: this.getStoreValue("gateway"),
+			host: this.getSetting("host"),
+			type: this.getData().type,
+		});
+		if (run !== this.#run) return true;
+		if (!address) return false;
+		this.log(`${this.getStoreValue("gateway")} moved to ${address}`);
+		await this.setSettings({ host: address });
+		if (run === this.#run) await this.#start(this.getSettings());
+		return true;
+	}
+
 	// Counter samples go in the store, so a restart does not cost a day of waiting.
 	async #windowed({ id, energy }, capabilities) {
 		const { cop } = capabilities.find((capability) => capability.id === id);
@@ -188,7 +221,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		return { id, value };
 	}
 
-	async #update(gateway, type, capabilities) {
+	async #update(gateway, type, capabilities, run) {
 		try {
 			const readings = await Promise.all(
 				(await gateway.readings(type, capabilities)).map((reading) =>
@@ -201,7 +234,9 @@ module.exports = class EmsDevice extends Homey.Device {
 					.map(({ id, value }) => this.setCapabilityValue(id, value)),
 			);
 			await this.setAvailable();
+			if (run === this.#run) await this.#learnGatewayName(gateway.host);
 		} catch (err) {
+			if (run !== this.#run || (await this.#followGateway(run))) return;
 			await this.setUnavailable(describeError(err, this.#translate)).catch(
 				this.error,
 			);

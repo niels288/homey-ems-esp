@@ -1,4 +1,5 @@
 const Homey = require("homey");
+const { announced, gatewaysAmong } = require("../../lib/finder");
 const { Gateway, describeError } = require("../../lib/gateway");
 
 const CHOICES = ["ems_dhw_mode"];
@@ -47,10 +48,24 @@ module.exports = class EmsDriver extends Homey.Driver {
 		);
 	}
 
+	// A device that followed its gateway still has the old address in its id; giving that id again lets Homey see it is already added.
+	#pairedData(host, type) {
+		return this.getDevices()
+			.find(
+				(device) =>
+					device.getSetting("host") === host && device.getData().type === type,
+			)
+			?.getData();
+	}
+
 	async onPair(session) {
 		let gateway;
 		let emsDevices = [];
 		let selected = [];
+
+		session.setHandler("gateways", async () =>
+			gatewaysAmong(announced(this.homey)),
+		);
 
 		session.setHandler("host", async (host) => {
 			gateway = new Gateway(String(host).trim());
@@ -68,7 +83,10 @@ module.exports = class EmsDriver extends Homey.Driver {
 		session.setHandler("list_devices", async () =>
 			emsDevices.map(({ type }) => ({
 				name: `EMS ${type}`,
-				data: { id: `${gateway.host}/${type}`, type },
+				data: this.#pairedData(gateway.host, type) ?? {
+					id: `${gateway.host}/${type}`,
+					type,
+				},
 				settings: { host: gateway.host },
 			})),
 		);

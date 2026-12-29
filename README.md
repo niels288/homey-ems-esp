@@ -1,8 +1,8 @@
 # EMS-ESP for Homey
 
 Homey Pro app for an [EMS-ESP](https://emsesp.org) gateway (e.g. BBQKees) on a
-Bosch, Buderus, Nefit, Junkers or Worcester heat pump or boiler. Enter the
-gateway's IP address; the app asks the gateway which values exist and creates
+Bosch, Buderus, Nefit, Junkers or Worcester heat pump or boiler. The app
+finds the gateway on your network, asks it which values exist and creates
 them in Homey. No MQTT broker, no manual mapping.
 
 **Status:** reads values, and writes a short list of settings for price-based
@@ -26,8 +26,9 @@ homey login
 homey app run        # or: homey app install
 ```
 
-Then in Homey: *Add device → EMS-ESP → gateway IP address*, and pick the EMS
-devices (heat pump/boiler, thermostat) to add, then which of their values to
+Then in Homey: *Add device → EMS-ESP*, pick the gateway the app found (or enter
+its IP address, when mDNS is off in EMS-ESP or it is on another subnet), and pick
+the EMS devices (heat pump/boiler, thermostat) to add, then which of their values to
 show. Change that later through the device's *Repair* or the app's settings.
 
 Value names come from the gateway, in its language. For Dutch (or German,
