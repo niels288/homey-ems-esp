@@ -2,6 +2,8 @@
   .values-device { margin-bottom: 1.5em; }
   .values-actions { display: flex; gap: 0.5em; margin: 0.5em 0; }
   .values-row { display: flex; align-items: center; gap: 0.5em; padding: 0.3em 0; }
+  /* Not Homey's checkbox class: that hides the box itself, which left the web app without any (#58). */
+  .values-box { appearance: auto; position: static; opacity: 1; flex: none; width: 20px; height: 20px; margin: 0; }
   .values-row[hidden] { display: none; }
   .values-title { flex: 1; }
   .values-reading { color: var(--homey-color-mono-500, #888); max-width: 50%; text-align: right; overflow-wrap: anywhere; }
@@ -39,7 +41,7 @@
     row.dataset.search = choice.title.toLowerCase();
     const box = document.createElement("input");
     box.type = "checkbox";
-    box.className = "homey-form-checkbox-input";
+    box.className = "values-box";
     box.checked = choice.shown;
     box.addEventListener("change", () => {
       choice.shown = box.checked;

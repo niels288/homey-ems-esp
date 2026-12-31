@@ -1,6 +1,6 @@
 # ADR 0006 — Settings for price-based control
 
-- **Status:** accepted, 2026-12-20 (#32); widens ADR 0004
+- **Status:** accepted, 2026-12-20 (#32); widens ADR 0004; written values are checked: ADR 0012
 
 ## Context
 

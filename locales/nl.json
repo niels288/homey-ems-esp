@@ -35,7 +35,8 @@
 		"key_needed": "De gateway vraagt sinds EMS-ESP 3.10 om een API-sleutel. Maak er een aan in de EMS-ESP-webinterface onder Security > API Keys en vul die in bij de instellingen van dit apparaat.",
 		"key_refused": "De gateway weigert de API-sleutel uit de instellingen van dit apparaat. Toegangstokens van vóór EMS-ESP 3.10 werken niet meer: maak een sleutel aan in de EMS-ESP-webinterface onder Security > API Keys en vul die daar in.",
 		"write_needs_key": "Een instelling wijzigen vraagt een API-sleutel met \"Read and Write\" (of, vóór EMS-ESP 3.10, een toegangstoken). Vul die in bij de instellingen van dit apparaat.",
-		"write_refused": "De gateway weigerde de wijziging: de sleutel of het token uit de instellingen van dit apparaat heeft geen schrijfrechten. Gebruik een API-sleutel met \"Read and Write\" of, vóór EMS-ESP 3.10, het toegangstoken van een admin-gebruiker."
+		"write_refused": "De gateway weigerde de wijziging: de sleutel of het token uit de instellingen van dit apparaat heeft geen schrijfrechten. Gebruik een API-sleutel met \"Read and Write\" of, vóór EMS-ESP 3.10, het toegangstoken van een admin-gebruiker.",
+		"not_kept": "__setting__ staat op __actual__ in plaats van __wanted__. De installatie hield de wijziging niet vast."
 	},
 	"overview": {
 		"status_heating": "Verwarmen",

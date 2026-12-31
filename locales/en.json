@@ -35,7 +35,8 @@
 		"key_needed": "The gateway asks for an API key since EMS-ESP 3.10. Create one in the EMS-ESP web interface under Security > API Keys and enter it in this device's settings.",
 		"key_refused": "The gateway refuses the API key in this device's settings. Access tokens from before EMS-ESP 3.10 no longer work: create a key in the EMS-ESP web interface under Security > API Keys and enter it there.",
 		"write_needs_key": "Changing a setting needs an API key with \"Read and Write\" (or, before EMS-ESP 3.10, an access token). Enter it in this device's settings.",
-		"write_refused": "The gateway refused the change: the key or token in this device's settings has no write access. Use an API key with \"Read and Write\" or, before EMS-ESP 3.10, the access token of an admin user."
+		"write_refused": "The gateway refused the change: the key or token in this device's settings has no write access. Use an API key with \"Read and Write\" or, before EMS-ESP 3.10, the access token of an admin user.",
+		"not_kept": "__setting__ is __actual__ instead of __wanted__. The installation did not keep the change."
 	},
 	"overview": {
 		"status_heating": "Heating",

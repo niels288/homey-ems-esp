@@ -17,7 +17,7 @@ module.exports = class EmsDriver extends Homey.Driver {
 		choice.registerArgumentAutocompleteListener(
 			"choice",
 			async (query, { setting }) =>
-				setting ? this.#choicesOf(setting.id, query) : [],
+				setting ? matching(this.modesOf(setting.id), query) : [],
 		);
 	}
 
@@ -34,18 +34,15 @@ module.exports = class EmsDriver extends Homey.Driver {
 		return card;
 	}
 
-	// The titles come from the capability definition, in the user's language.
-	#choicesOf(capabilityId, query) {
+	/** The modes of a choice, in the user's language; none for another capability. */
+	modesOf(capabilityId) {
 		const base = capabilityId.split(".")[0];
 		const values = this.homey.manifest.capabilities[base]?.values ?? [];
 		const language = this.homey.i18n.getLanguage();
-		return matching(
-			values.map(({ id, title }) => ({
-				id,
-				name: title[language] ?? title.en,
-			})),
-			query,
-		);
+		return values.map(({ id, title }) => ({
+			id,
+			name: title[language] ?? title.en,
+		}));
 	}
 
 	// A device that followed its gateway still has the old address in its id; giving that id again lets Homey see it is already added.

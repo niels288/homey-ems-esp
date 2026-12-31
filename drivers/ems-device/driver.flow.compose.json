@@ -1,4 +1,66 @@
 {
+	"triggers": [
+		{
+			"id": "setting_failed",
+			"title": {
+				"en": "Changing a setting failed",
+				"nl": "Een instelling wijzigen is mislukt"
+			},
+			"hint": {
+				"en": "The gateway refused the change, or the installation did not keep it: the app checks this for up to 10 minutes. Trying again? Add a delay first: a second failure within a minute does not start this card again.",
+				"nl": "De gateway weigerde de wijziging, of de installatie hield de waarde niet vast: de app controleert dat tot 10 minuten. Opnieuw proberen? Zet er een vertraging voor: bij een tweede mislukking binnen een minuut start deze kaart niet opnieuw."
+			},
+			"tokens": [
+				{
+					"type": "string",
+					"name": "setting",
+					"title": {
+						"en": "Setting",
+						"nl": "Instelling"
+					},
+					"example": {
+						"en": "dhw eco off temperature",
+						"nl": "dhw eco off temperature"
+					}
+				},
+				{
+					"type": "string",
+					"name": "value",
+					"title": {
+						"en": "Wanted value",
+						"nl": "Gewenste waarde"
+					},
+					"example": {
+						"en": "45 °C",
+						"nl": "45 °C"
+					}
+				},
+				{
+					"type": "string",
+					"name": "reason",
+					"title": {
+						"en": "Reason",
+						"nl": "Reden"
+					},
+					"example": {
+						"en": "dhw eco off temperature is 48 °C instead of 45 °C",
+						"nl": "dhw eco off temperature staat op 48 °C in plaats van 45 °C"
+					}
+				}
+			]
+		},
+		{
+			"id": "gateway_restarted",
+			"title": {
+				"en": "The gateway restarted",
+				"nl": "De gateway is herstart"
+			},
+			"hint": {
+				"en": "For example after a power cut or an update of EMS-ESP. Noticed within about 5 minutes.",
+				"nl": "Bijvoorbeeld na een stroomstoring of een update van EMS-ESP. De app merkt dit binnen ongeveer 5 minuten."
+			}
+		}
+	],
 	"actions": [
 		{
 			"id": "set_switch",
@@ -14,22 +76,43 @@
 				{
 					"type": "autocomplete",
 					"name": "setting",
-					"title": { "en": "Setting", "nl": "Instelling" }
+					"title": {
+						"en": "Setting",
+						"nl": "Instelling"
+					}
 				},
 				{
 					"type": "dropdown",
 					"name": "state",
-					"title": { "en": "State", "nl": "Stand" },
+					"title": {
+						"en": "State",
+						"nl": "Stand"
+					},
 					"values": [
-						{ "id": "on", "title": { "en": "on", "nl": "aan" } },
-						{ "id": "off", "title": { "en": "off", "nl": "uit" } }
+						{
+							"id": "on",
+							"title": {
+								"en": "on",
+								"nl": "aan"
+							}
+						},
+						{
+							"id": "off",
+							"title": {
+								"en": "off",
+								"nl": "uit"
+							}
+						}
 					]
 				}
 			]
 		},
 		{
 			"id": "set_number",
-			"title": { "en": "Set a value", "nl": "Stel een waarde in" },
+			"title": {
+				"en": "Set a value",
+				"nl": "Stel een waarde in"
+			},
 			"titleFormatted": {
 				"en": "Set [[setting]] to [[value]]",
 				"nl": "Zet [[setting]] op [[value]]"
@@ -42,19 +125,28 @@
 				{
 					"type": "autocomplete",
 					"name": "setting",
-					"title": { "en": "Setting", "nl": "Instelling" }
+					"title": {
+						"en": "Setting",
+						"nl": "Instelling"
+					}
 				},
 				{
 					"type": "number",
 					"name": "value",
-					"title": { "en": "Value", "nl": "Waarde" },
+					"title": {
+						"en": "Value",
+						"nl": "Waarde"
+					},
 					"step": 0.5
 				}
 			]
 		},
 		{
 			"id": "set_choice",
-			"title": { "en": "Choose a mode", "nl": "Kies een modus" },
+			"title": {
+				"en": "Choose a mode",
+				"nl": "Kies een modus"
+			},
 			"titleFormatted": {
 				"en": "Set [[setting]] to [[choice]]",
 				"nl": "Zet [[setting]] op [[choice]]"
@@ -63,12 +155,18 @@
 				{
 					"type": "autocomplete",
 					"name": "setting",
-					"title": { "en": "Setting", "nl": "Instelling" }
+					"title": {
+						"en": "Setting",
+						"nl": "Instelling"
+					}
 				},
 				{
 					"type": "autocomplete",
 					"name": "choice",
-					"title": { "en": "Mode", "nl": "Modus" }
+					"title": {
+						"en": "Mode",
+						"nl": "Modus"
+					}
 				}
 			]
 		}
