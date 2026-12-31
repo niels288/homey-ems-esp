@@ -243,7 +243,6 @@ module.exports = class EmsDevice extends Homey.Device {
 			);
 		} catch (err) {
 			const reason = describeError(err, this.#translate);
-			this.#written.delete(capability.id);
 			await this.#reportFailed(capability, value, reason);
 			throw new Error(reason);
 		}

@@ -394,3 +394,21 @@ test("Homey's own change after a restart is not reported", async (t) => {
 		["gateway_restarted"],
 	);
 });
+
+test("a refused write leaves the earlier one being watched", async (t) => {
+	const { device, state, after } = await polling(t);
+	await device.listeners[OFFSET](3);
+	state.status = 401;
+	await assert.rejects(device.listeners[OFFSET](4));
+	state.uptime = 1300;
+	await after(5);
+	state.uptime = 1600;
+	await after(5);
+	assert.deepEqual(
+		device.triggered.map(([card, { value }]) => [card, value]),
+		[
+			["setting_failed", "4 °C"],
+			["setting_failed", "3 °C"],
+		],
+	);
+});
