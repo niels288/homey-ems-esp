@@ -22,6 +22,7 @@
 	},
 	"errors": {
 		"token": "EMS-ESP refused the change. Enter the gateway's access token in this device's settings.",
+		"no_values": "The gateway lists this device without any values. This can happen after a restart of the gateway: wait a few minutes, or restart EMS-ESP.",
 		"unreachable": "Cannot reach the EMS-ESP gateway at __host__ (__reason__). Check the IP address (on an E32 the Ethernet and WiFi addresses differ) and that Homey is on the same network.",
 		"reason_refused": "connection refused",
 		"reason_no_route": "no route to that address",
