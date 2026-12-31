@@ -213,13 +213,53 @@ test("readings carry lifetime COP, and the energy for the 24-hour COP the device
 	assert.equal(choices.find(({ key }) => key === "cop.day").pending, true);
 });
 
+// EMS-ESP 3.10: the same body whether the key is missing or wrong.
+const refusing = async () => ({
+	ok: false,
+	status: 401,
+	json: async () => ({ message: "authentication failed" }),
+});
+
+test("every request carries the token, and none is sent without one", async (t) => {
+	t.mock.method(
+		globalThis,
+		"fetch",
+		answering({ "/api/system": { devices: [] } }),
+	);
+	const sent = () =>
+		globalThis.fetch.mock.calls.at(-1).arguments[1].headers.Authorization;
+	await new Gateway("gw", " emsesp_key\n").emsDevices();
+	assert.equal(sent(), "Bearer emsesp_key");
+	for (const token of [undefined, null, ""]) {
+		await new Gateway("gw", token).emsDevices();
+		assert.equal(sent(), undefined);
+	}
+});
+
+test("a read that EMS-ESP refuses tells a missing key from a wrong one", async (t) => {
+	t.mock.method(globalThis, "fetch", refusing);
+	await assert.rejects(new Gateway("gw").emsDevices(), { code: "key_needed" });
+	await assert.rejects(new Gateway("gw", "old").emsDevices(), {
+		code: "key_refused",
+	});
+});
+
+test("another web server's 401 does not ask for an EMS-ESP key", async (t) => {
+	t.mock.method(globalThis, "fetch", async () => ({
+		ok: false,
+		status: 401,
+		json: async () => JSON.parse("<html>"),
+	}));
+	await assert.rejects(new Gateway("gw").emsDevices(), /HTTP 401/);
+});
+
 test("write posts the value with the access token to the entity's path", async (t) => {
 	t.mock.method(globalThis, "fetch", async () => ({
 		ok: true,
 		status: 200,
 		json: async () => ({ message: "OK" }),
 	}));
-	await new Gateway("gw").write("thermostat", "dhw.charge", true, "tok");
+	await new Gateway("gw", "tok").write("thermostat", "dhw.charge", true);
 	const [url, init] = globalThis.fetch.mock.calls[0].arguments;
 	assert.equal(url, "http://gw/api/thermostat/dhw/charge");
 	assert.equal(init.method, "POST");
@@ -227,16 +267,30 @@ test("write posts the value with the access token to the entity's path", async (
 	assert.deepEqual(JSON.parse(init.body), { value: true });
 });
 
-test("write without a valid access token says so", async (t) => {
-	t.mock.method(globalThis, "fetch", async () => ({
-		ok: false,
-		status: 401,
-		json: async () => ({}),
-	}));
-	await assert.rejects(
-		new Gateway("gw").write("thermostat", "dhw.charge", true, ""),
-		/access token/,
-	);
+test("a refused write tells a missing token from one without write access", async (t) => {
+	t.mock.method(globalThis, "fetch", refusing);
+	const write = (token) =>
+		new Gateway("gw", token).write("thermostat", "dhw.charge", true);
+	await assert.rejects(write(""), { code: "write_needs_key" });
+	await assert.rejects(write("read-only"), { code: "write_refused" });
+});
+
+test("every explained error has its text in both languages", () => {
+	for (const language of ["en", "nl"]) {
+		const { errors, pair } = require(`../locales/${language}.json`);
+		for (const code of [
+			"key_needed",
+			"key_refused",
+			"no_values",
+			"write_needs_key",
+			"write_refused",
+		])
+			assert.equal(
+				describeError({ code }, (key) => errors[key.slice(7)]),
+				errors[code],
+			);
+		assert.ok(errors.write_refused && pair.key_needed && pair.key_refused);
+	}
 });
 
 test("requests to one gateway go one at a time, also from different devices", async (t) => {
@@ -251,7 +305,7 @@ test("requests to one gateway go one at a time, also from different devices", as
 	await Promise.all([
 		new Gateway("one-at-a-time").emsDevices(),
 		new Gateway("one-at-a-time").emsDevices(),
-		new Gateway("one-at-a-time").write("thermostat", "dhw.charge", true, "tok"),
+		new Gateway("one-at-a-time", "tok").write("thermostat", "dhw.charge", true),
 	]);
 	assert.equal(globalThis.fetch.mock.callCount(), 3);
 	assert.equal(most, 1);
