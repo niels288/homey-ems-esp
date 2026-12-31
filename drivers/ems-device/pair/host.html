@@ -6,15 +6,42 @@
   <input class="homey-form-input" id="host" style="margin-bottom: 12px" type="text" placeholder="192.168.1.253" required />
   <button class="homey-button-primary-full" type="submit" data-i18n="pair.connect">Connect</button>
 </form>
+<div id="key-step" style="margin-top: 24px" hidden>
+  <form id="key-form" class="homey-form">
+    <p id="key-message" role="alert"></p>
+    <label class="homey-form-label" for="key" data-i18n="pair.key_label">API key</label>
+    <input class="homey-form-input" id="key" style="margin-bottom: 12px" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+    <button class="homey-button-primary-full" type="submit" data-i18n="pair.connect">Connect</button>
+  </form>
+</div>
 <script type="application/javascript">
-  function connect(host) {
+  const keyInput = document.getElementById("key");
+  // The key goes only to the gateway that asked for it.
+  let lockedHost;
+
+  function connect(host, key) {
     Homey.showLoadingOverlay();
-    Homey.emit("host", host)
+    Homey.emit("host", { host, key })
       // Not navigation.next in the manifest: Homey then adds a Next button that skips choosing a gateway.
-      .then(() => Homey.showView("list_devices"))
+      .then((keyMessage) =>
+        keyMessage ? askKey(host, keyMessage) : Homey.showView("list_devices"),
+      )
       .catch((err) => Homey.alert(err.message))
       .finally(() => Homey.hideLoadingOverlay());
   }
+
+  function askKey(host, message) {
+    if (host !== lockedHost) keyInput.value = "";
+    lockedHost = host;
+    document.getElementById("key-message").textContent = `${host}: ${message}`;
+    document.getElementById("key-step").hidden = false;
+    keyInput.focus();
+  }
+
+  document.getElementById("key-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    connect(lockedHost, keyInput.value);
+  });
 
   function gatewayButton({ name, host }) {
     const button = document.createElement("button");

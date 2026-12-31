@@ -22,6 +22,35 @@ test("only hosts that answer as an EMS-ESP gateway are offered", async (t) => {
 	assert.deepEqual(found, [{ name: "ems-esp.local", host: "10.0.0.1" }]);
 });
 
+// EMS-ESP 3.10 answers nothing without its API key.
+function locked(t, key) {
+	return t.mock.method(globalThis, "fetch", async (_, { headers }) => {
+		const open = headers.Authorization === `Bearer ${key}`;
+		return {
+			ok: open,
+			status: open ? 200 : 401,
+			headers: new Headers(),
+			json: async () => (open ? BOILER : { message: "authentication failed" }),
+		};
+	});
+}
+
+test("a gateway that wants an API key is offered too", async (t) => {
+	locked(t, "key");
+	assert.deepEqual(
+		await gatewaysAmong([{ id: "ems-esp.local", address: "10.0.0.1" }]),
+		[{ name: "ems-esp.local", host: "10.0.0.1" }],
+	);
+});
+
+test("a gateway that wants an API key is followed with the device's key", async (t) => {
+	locked(t, "key");
+	const results = [{ id: "ems-esp.local", address: "10.0.0.9" }];
+	const device = { name: "ems-esp.local", host: "10.0.0.1", type: "boiler" };
+	assert.equal(await movedTo(results, { ...device, token: "key" }), "10.0.0.9");
+	assert.equal(await movedTo(results, device), null);
+});
+
 test("a gateway is followed to its new address by name", async (t) => {
 	network(t, { "10.0.0.9": BOILER, "10.0.0.8": BOILER });
 	const results = [

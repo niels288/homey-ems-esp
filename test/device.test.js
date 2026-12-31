@@ -4,8 +4,8 @@ const Module = require("node:module");
 
 // The part of Homey's Device that discovery uses.
 class Device {
-	constructor({ host, store = {} }) {
-		this.settings = { host, poll_interval: 60 };
+	constructor({ host, token = "", store = {}, announced = {} }) {
+		this.settings = { host, token, poll_interval: 60 };
 		this.store = store;
 		this.capabilities = new Map();
 		this.homey = {
@@ -13,7 +13,7 @@ class Device {
 			setTimeout: () => 0,
 			clearTimeout: () => {},
 			discovery: {
-				getStrategy: () => ({ getDiscoveryResults: () => ({}) }),
+				getStrategy: () => ({ getDiscoveryResults: () => announced }),
 			},
 		};
 	}
@@ -100,4 +100,60 @@ test("a new address from the user forgets the old gateway's entities", async (t)
 	});
 	assert.equal(device.getStoreValue("entities"), null);
 	assert.equal(device.getStoreValue("gateway"), null);
+});
+
+// EMS-ESP 3.10 at "gw"; any other address is a gateway that needs no key.
+function locked(t, key) {
+	t.mock.method(globalThis, "fetch", async (url, { headers }) => {
+		const { hostname, pathname } = new URL(url);
+		const open = hostname !== "gw" || headers.Authorization === `Bearer ${key}`;
+		const body = pathname.endsWith("/system")
+			? { devices: [{ type: "thermostat", name: "RC300" }] }
+			: pathname.endsWith("/entities")
+				? entities
+				: values;
+		return {
+			ok: open,
+			status: open ? 200 : 401,
+			headers: new Headers(),
+			json: async () => (open ? body : { message: "authentication failed" }),
+		};
+	});
+}
+
+test("a device without a key says so, keeps its values, and works once the key is entered", async (t) => {
+	locked(t, "key");
+	const device = new EmsDevice({
+		host: "gw",
+		token: "old",
+		store: { entities },
+	});
+	await device.addCapability("measure_temperature.hc1_seltemp");
+	await device.onInit();
+	assert.equal(device.unavailable, "errors.key_refused");
+	assert.ok(device.hasCapability("measure_temperature.hc1_seltemp"));
+
+	device.settings = { ...device.settings, token: "key" };
+	await device.onSettings({
+		newSettings: device.settings,
+		changedKeys: ["token"],
+	});
+	// onSettings does not wait for the restart.
+	await new Promise((resolve) => setTimeout(resolve, 50));
+	assert.equal(device.unavailable, null);
+	assert.ok(device.getCapabilities().length > 10);
+});
+
+test("a refused key does not move the device to another gateway with the same name", async (t) => {
+	locked(t, "key");
+	const device = new EmsDevice({
+		host: "gw",
+		store: { gateway: "ems-esp.local" },
+		announced: { other: { id: "ems-esp.local", address: "other" } },
+	});
+	device.setSettings = async (settings) =>
+		Object.assign(device.settings, settings);
+	await device.onInit();
+	assert.equal(device.getSetting("host"), "gw");
+	assert.equal(device.unavailable, "errors.key_needed");
 });

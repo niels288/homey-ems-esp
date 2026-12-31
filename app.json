@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "nl.niels288.emsesp",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -274,13 +274,13 @@
           "id": "token",
           "type": "password",
           "label": {
-            "en": "Access token",
-            "nl": "Toegangstoken"
+            "en": "API key or access token",
+            "nl": "API-sleutel of toegangstoken"
           },
           "value": "",
           "hint": {
-            "en": "Only needed to change settings on the gateway, such as extra hot water or the aux heater. EMS-ESP web interface → Settings → Security → Manage Users → key icon at an admin user.",
-            "nl": "Alleen nodig om instellingen op de gateway te wijzigen, zoals extra warm water of de bijverwarming. EMS-ESP-webinterface → Settings → Security → Manage Users → sleutelicoon bij een admin-gebruiker."
+            "en": "EMS-ESP 3.10 or newer: always needed. EMS-ESP web interface → Security → API Keys; \"Read\" to see values, \"Read and Write\" to change settings too, such as extra hot water or the aux heater. Older versions: an access token, only needed to change settings. Settings → Security → Manage Users → key icon at an admin user.",
+            "nl": "EMS-ESP 3.10 of nieuwer: altijd nodig. EMS-ESP-webinterface → Security → API Keys; \"Read\" om waarden te zien, \"Read and Write\" om ook instellingen te wijzigen, zoals extra warm water of de bijverwarming. Oudere versies: een toegangstoken, alleen nodig om instellingen te wijzigen. Settings → Security → Manage Users → sleutelicoon bij een admin-gebruiker."
           }
         }
       ]

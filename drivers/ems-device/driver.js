@@ -1,6 +1,6 @@
 const Homey = require("homey");
 const { announced, gatewaysAmong } = require("../../lib/finder");
-const { Gateway, describeError } = require("../../lib/gateway");
+const { Gateway, describeError, isKeyError } = require("../../lib/gateway");
 
 const CHOICES = ["ems_dhw_mode"];
 
@@ -80,13 +80,20 @@ module.exports = class EmsDriver extends Homey.Driver {
 			gatewaysAmong(announced(this.homey)),
 		);
 
+		// Answers what to tell the user when the gateway wants an API key, for the view to ask it; null when connected.
 		session.setHandler(
 			"host",
-			this.#explained(async (host) => {
-				gateway = new Gateway(String(host).trim());
-				emsDevices = await gateway.emsDevices();
+			this.#explained(async ({ host, key }) => {
+				gateway = new Gateway(host.trim(), key);
+				try {
+					emsDevices = await gateway.emsDevices();
+				} catch (err) {
+					if (isKeyError(err)) return this.homey.__(`pair.${err.code}`);
+					throw err;
+				}
 				if (emsDevices.length === 0)
 					throw new Error(this.homey.__("pair.no_devices"));
+				return null;
 			}),
 		);
 
@@ -97,7 +104,7 @@ module.exports = class EmsDriver extends Homey.Driver {
 					id: `${gateway.host}/${type}`,
 					type,
 				},
-				settings: { host: gateway.host },
+				settings: { host: gateway.host, token: gateway.token },
 			})),
 		);
 

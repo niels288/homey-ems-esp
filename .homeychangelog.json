@@ -37,5 +37,9 @@
   "1.5.2": {
     "en": "The thermostat keeps its values when the EMS-ESP gateway restarts, for example after a power cut. Repair works again.",
     "nl": "De thermostaat houdt zijn waarden als de EMS-ESP-gateway herstart, bijvoorbeeld na een stroomstoring. Repareren werkt weer."
+  },
+  "1.6.0": {
+    "en": "Ready for EMS-ESP 3.10, which wants an API key for every connection: the app asks for it when you add a device. After updating an existing gateway to 3.10, enter the key in the settings of each device. Clearer message when a key or token may not change settings.",
+    "nl": "Klaar voor EMS-ESP 3.10, dat voor elke verbinding een API-sleutel wil: de app vraagt erom als je een apparaat toevoegt. Werk je een bestaande gateway bij naar 3.10, vul de sleutel dan in bij de instellingen van elk apparaat. Duidelijkere melding als een sleutel of token geen instellingen mag wijzigen."
   }
 }

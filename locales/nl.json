@@ -5,7 +5,10 @@
 		"none_found": "Geen gateway gevonden in je netwerk. Vul hieronder het IP-adres in.",
 		"host_label": "Of vul het IP-adres van je EMS-ESP-gateway in",
 		"connect": "Verbinden",
-		"no_devices": "De gateway antwoordt, maar ziet geen EMS-apparaten op de bus."
+		"no_devices": "De gateway antwoordt, maar ziet geen EMS-apparaten op de bus.",
+		"key_needed": "deze gateway vraagt om een API-sleutel (EMS-ESP 3.10 of nieuwer). Maak er een aan in de EMS-ESP-webinterface onder Security > API Keys. \"Read\" is genoeg om waarden te zien; kies \"Read and Write\" om ook instellingen te wijzigen vanuit Homey.",
+		"key_refused": "de gateway weigert deze sleutel. Kopieer de hele sleutel, of maak een nieuwe aan in de EMS-ESP-webinterface onder Security > API Keys.",
+		"key_label": "API-sleutel"
 	},
 	"values": {
 		"search": "Zoek waarden",
@@ -21,13 +24,16 @@
 		"pending": "na 24 uur"
 	},
 	"errors": {
-		"token": "EMS-ESP weigerde de wijziging. Vul het toegangstoken van de gateway in bij de instellingen van dit apparaat.",
 		"no_values": "De gateway geeft dit apparaat door zonder waarden. Dat kan gebeuren na een herstart van de gateway: wacht een paar minuten of herstart EMS-ESP.",
 		"unreachable": "Kan de EMS-ESP-gateway op __host__ niet bereiken (__reason__). Controleer het IP-adres (bij een E32 verschillen het Ethernet- en WiFi-adres) en of Homey in hetzelfde netwerk zit.",
 		"reason_refused": "verbinding geweigerd",
 		"reason_no_route": "geen route naar dat adres",
 		"reason_timeout": "geen antwoord",
-		"reason_not_found": "onbekend adres"
+		"reason_not_found": "onbekend adres",
+		"key_needed": "De gateway vraagt sinds EMS-ESP 3.10 om een API-sleutel. Maak er een aan in de EMS-ESP-webinterface onder Security > API Keys en vul die in bij de instellingen van dit apparaat.",
+		"key_refused": "De gateway weigert de API-sleutel uit de instellingen van dit apparaat. Toegangstokens van vóór EMS-ESP 3.10 werken niet meer: maak een sleutel aan in de EMS-ESP-webinterface onder Security > API Keys en vul die daar in.",
+		"write_needs_key": "Een instelling wijzigen vraagt een API-sleutel met \"Read and Write\" (of, vóór EMS-ESP 3.10, een toegangstoken). Vul die in bij de instellingen van dit apparaat.",
+		"write_refused": "De gateway weigerde de wijziging: de sleutel of het token uit de instellingen van dit apparaat heeft geen schrijfrechten. Gebruik een API-sleutel met \"Read and Write\" of, vóór EMS-ESP 3.10, het toegangstoken van een admin-gebruiker."
 	},
 	"overview": {
 		"status_heating": "Verwarmen",

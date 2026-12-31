@@ -9,14 +9,16 @@ them in Homey. No MQTT broker, no manual mapping.
 control (ADR 0006): extra hot water, aux heater only / off, compressor max
 power, hot water switch-off temperature (comfort, eco), room temperature,
 heating-curve offset and hot water mode. On the device and as Flow action cards, within
-safe limits. Writing needs the gateway's access token (device settings;
-EMS-ESP web interface → Settings → Security → Manage Users → key icon).
+safe limits. Writing needs a "Read and Write" API key (EMS-ESP web interface →
+Security → API Keys) or, before EMS-ESP 3.10, an access token (Settings →
+Security → Manage Users → key icon), entered in the device settings.
 Developed with a Nefit EnviLine split heat pump.
 
 ## Requirements
 
 - Homey Pro
-- EMS-ESP **3.7 or newer** (update through the EMS-ESP web interface)
+- EMS-ESP **3.7 or newer** (update through the EMS-ESP web interface);
+  3.10 and newer want an API key for reading too
 
 ## Install (development)
 

@@ -1,5 +1,10 @@
 const Homey = require("homey");
-const { Gateway, capabilitiesOf, describeError } = require("../../lib/gateway");
+const {
+	Gateway,
+	capabilitiesOf,
+	describeError,
+	isKeyError,
+} = require("../../lib/gateway");
 const {
 	gatewayValue,
 	isDiscovered,
@@ -36,7 +41,7 @@ module.exports = class EmsDevice extends Homey.Device {
 	/** Every value this device's gateway offers, marked whether the user shows it. */
 	async valueChoices() {
 		const hidden = new Set(this.#hidden());
-		const choices = await new Gateway(this.getSetting("host")).choices(
+		const choices = await this.#gateway().choices(
 			this.getData().type,
 			this.#knownEntities(),
 		);
@@ -58,6 +63,10 @@ module.exports = class EmsDevice extends Homey.Device {
 		await this.#start(this.getSettings());
 	}
 
+	#gateway({ host, token } = this.getSettings()) {
+		return new Gateway(host, token);
+	}
+
 	// Hidden rather than shown keys are stored, so entities a firmware update adds appear on their own.
 	#hidden() {
 		return this.getStoreValue("hidden") ?? [];
@@ -76,10 +85,10 @@ module.exports = class EmsDevice extends Homey.Device {
 		this.homey.clearTimeout(this.#timer);
 	}
 
-	async #start({ host, poll_interval }) {
+	async #start(settings) {
 		this.#stop();
 		const run = this.#run;
-		const gateway = new Gateway(host);
+		const gateway = this.#gateway(settings);
 		const { type } = this.getData();
 		let capabilities;
 		try {
@@ -93,7 +102,8 @@ module.exports = class EmsDevice extends Homey.Device {
 			);
 			capabilities = await this.#syncCapabilities(capabilities);
 		} catch (err) {
-			if (run !== this.#run || (await this.#followGateway(run))) return;
+			if (run !== this.#run || (await this.#followGateway(run, gateway, err)))
+				return;
 			await this.setUnavailable(describeError(err, this.#translate)).catch(
 				this.error,
 			);
@@ -108,7 +118,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		const poll = async () => {
 			await this.#update(gateway, type, capabilities, run);
 			if (run !== this.#run) return;
-			this.#timer = this.homey.setTimeout(poll, poll_interval * 1000);
+			this.#timer = this.homey.setTimeout(poll, settings.poll_interval * 1000);
 		};
 		await poll();
 	}
@@ -179,13 +189,11 @@ module.exports = class EmsDevice extends Homey.Device {
 
 	// Host and token are read at write time: either may have changed in the settings since discovery.
 	async #write(capability, value) {
-		const gateway = new Gateway(this.getSetting("host"));
 		try {
-			await gateway.write(
+			await this.#gateway().write(
 				this.getData().type,
 				capability.key,
 				gatewayValue(capability, value),
-				this.getSetting("token"),
 			);
 		} catch (err) {
 			throw new Error(describeError(err, this.#translate));
@@ -202,17 +210,25 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	/** After a failed request: restarts on the gateway's new address if it has one. Returns whether the failure needs no more handling: moved, or a newer run took over. */
-	async #followGateway(run) {
+	async #followGateway(run, gateway, err) {
+		// It still answers here; another gateway with the same name must not take over.
+		if (isKeyError(err)) return false;
 		const address = await movedTo(announced(this.homey), {
 			name: this.getStoreValue("gateway"),
-			host: this.getSetting("host"),
+			host: gateway.host,
 			type: this.getData().type,
+			token: gateway.token,
 		});
 		if (run !== this.#run) return true;
 		if (!address) return false;
 		this.log(`${this.getStoreValue("gateway")} moved to ${address}`);
 		await this.setSettings({ host: address });
-		if (run === this.#run) await this.#start(this.getSettings());
+		if (run === this.#run)
+			await this.#start({
+				...this.getSettings(),
+				host: address,
+				token: gateway.token,
+			});
 		return true;
 	}
 
@@ -248,7 +264,8 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.setAvailable();
 			if (run === this.#run) await this.#learnGatewayName(gateway.host);
 		} catch (err) {
-			if (run !== this.#run || (await this.#followGateway(run))) return;
+			if (run !== this.#run || (await this.#followGateway(run, gateway, err)))
+				return;
 			await this.setUnavailable(describeError(err, this.#translate)).catch(
 				this.error,
 			);

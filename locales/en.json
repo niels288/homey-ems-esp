@@ -5,7 +5,10 @@
 		"none_found": "No gateway found on your network. Enter its IP address below.",
 		"host_label": "Or enter the IP address of your EMS-ESP gateway",
 		"connect": "Connect",
-		"no_devices": "The gateway answers, but sees no EMS devices on the bus."
+		"no_devices": "The gateway answers, but sees no EMS devices on the bus.",
+		"key_needed": "this gateway asks for an API key (EMS-ESP 3.10 or newer). Create one in the EMS-ESP web interface under Security > API Keys. \"Read\" is enough to see values; choose \"Read and Write\" to change settings from Homey too.",
+		"key_refused": "the gateway refuses this key. Copy the whole key, or create a new one in the EMS-ESP web interface under Security > API Keys.",
+		"key_label": "API key"
 	},
 	"values": {
 		"search": "Search values",
@@ -21,13 +24,16 @@
 		"pending": "after 24 hours"
 	},
 	"errors": {
-		"token": "EMS-ESP refused the change. Enter the gateway's access token in this device's settings.",
 		"no_values": "The gateway lists this device without any values. This can happen after a restart of the gateway: wait a few minutes, or restart EMS-ESP.",
 		"unreachable": "Cannot reach the EMS-ESP gateway at __host__ (__reason__). Check the IP address (on an E32 the Ethernet and WiFi addresses differ) and that Homey is on the same network.",
 		"reason_refused": "connection refused",
 		"reason_no_route": "no route to that address",
 		"reason_timeout": "no answer",
-		"reason_not_found": "unknown address"
+		"reason_not_found": "unknown address",
+		"key_needed": "The gateway asks for an API key since EMS-ESP 3.10. Create one in the EMS-ESP web interface under Security > API Keys and enter it in this device's settings.",
+		"key_refused": "The gateway refuses the API key in this device's settings. Access tokens from before EMS-ESP 3.10 no longer work: create a key in the EMS-ESP web interface under Security > API Keys and enter it there.",
+		"write_needs_key": "Changing a setting needs an API key with \"Read and Write\" (or, before EMS-ESP 3.10, an access token). Enter it in this device's settings.",
+		"write_refused": "The gateway refused the change: the key or token in this device's settings has no write access. Use an API key with \"Read and Write\" or, before EMS-ESP 3.10, the access token of an admin user."
 	},
 	"overview": {
 		"status_heating": "Heating",
