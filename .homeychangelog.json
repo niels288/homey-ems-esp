@@ -45,5 +45,9 @@
   "1.7.0": {
     "en": "See more of your installation: settings that Homey does not change, such as the heating curve, can be shown as values. Pick them through Repair or the app settings. New Flow cards for when changing a setting failed and when the gateway restarted; a device also warns when the installation does not keep a change. The list of values shows its checkboxes in the Homey web app too.",
     "nl": "Zie meer van je installatie: instellingen die Homey niet wijzigt, zoals de stooklijn, kun je als waarde tonen. Kies ze via Repareren of de app-instellingen. Nieuwe Flow-kaarten voor als een instelling wijzigen mislukt en als de gateway is herstart; een apparaat waarschuwt ook als de installatie een wijziging niet vasthoudt. De vinkjes in de waardenlijst zijn nu ook zichtbaar in de Homey-webapp."
+  },
+  "1.8.0": {
+    "en": "New Flow card for when the heat pump, boiler or thermostat reports a fault, with the fault code.",
+    "nl": "Nieuwe Flow-kaart voor als de warmtepomp, ketel of thermostaat een storing meldt, met de storingscode."
   }
 }
