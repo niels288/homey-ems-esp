@@ -2,6 +2,7 @@
   .values-device { margin-bottom: 1.5em; }
   .values-actions { display: flex; gap: 0.5em; margin: 0.5em 0; }
   .values-row { display: flex; align-items: center; gap: 0.5em; padding: 0.3em 0; }
+  .values-row[hidden] { display: none; }
   .values-title { flex: 1; }
   .values-reading { color: var(--homey-color-mono-500, #888); max-width: 50%; text-align: right; overflow-wrap: anywhere; }
 </style>
@@ -12,7 +13,7 @@
   // Pairing and repair: talks to the driver's session.
   const page = {
     values: () => Homey.emit("values"),
-    save: (hiddenById) => Homey.emit("save", hiddenById),
+    save: (selectionById) => Homey.emit("save", selectionById),
     busy: (on) => (on ? Homey.showLoadingOverlay() : Homey.hideLoadingOverlay()),
     confirm: (message) => Homey.confirm(message, "warning"),
     alert: (message) => Homey.alert(message),
@@ -30,6 +31,28 @@
     if (value === null) return t(pending ? "pending" : "no_value");
     if (typeof value === "boolean") return t(value ? "on" : "off");
     return units ? `${value} ${units}` : String(value);
+  }
+
+  function rowOf(choice, update) {
+    const row = document.createElement("label");
+    row.className = "values-row";
+    row.dataset.search = choice.title.toLowerCase();
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "homey-form-checkbox-input";
+    box.checked = choice.shown;
+    box.addEventListener("change", () => {
+      choice.shown = box.checked;
+      update();
+    });
+    const title = document.createElement("span");
+    title.className = "values-title";
+    title.textContent = choice.title;
+    const value = document.createElement("span");
+    value.className = "values-reading";
+    value.textContent = reading(choice);
+    row.append(box, title, value);
+    return row;
   }
 
   function render() {
@@ -59,31 +82,25 @@
         button.className = "homey-button-secondary-small";
         button.textContent = t(label);
         button.addEventListener("click", () => {
-          for (const choice of device.choices) choice.shown = pick(choice);
+          // Settings are picked one by one: a device has about a hundred.
+          for (const choice of device.choices) if (!choice.optIn) choice.shown = pick(choice);
           render();
         });
         actions.append(button);
       }
-      for (const choice of device.choices) {
-        const row = document.createElement("label");
-        row.className = "values-row";
-        row.dataset.search = choice.title.toLowerCase();
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.className = "homey-form-checkbox-input";
-        box.checked = choice.shown;
-        box.addEventListener("change", () => {
-          choice.shown = box.checked;
-          update();
-        });
-        const title = document.createElement("span");
-        title.className = "values-title";
-        title.textContent = choice.title;
-        const value = document.createElement("span");
-        value.className = "values-reading";
-        value.textContent = reading(choice);
-        row.append(box, title, value);
-        list.append(row);
+      const rows = (optIn) =>
+        device.choices
+          .filter((choice) => choice.optIn === optIn)
+          .map((choice) => rowOf(choice, update));
+      list.append(...rows(false));
+      const settings = rows(true);
+      if (settings.length) {
+        const title = document.createElement("h3");
+        title.className = "homey-subtitle";
+        title.textContent = t("opt_in_title");
+        const hint = document.createElement("p");
+        hint.textContent = t("opt_in_hint");
+        list.append(title, hint, ...settings);
       }
       update();
       section.append(heading, count, actions, list);
@@ -99,12 +116,16 @@
     }
   }
 
-  // A device whose gateway did not answer is left out, so its hidden values stay as they are.
-  function hiddenById() {
+  // A device whose gateway did not answer is left out, so its selection stays as it is.
+  function selectionById() {
+    const keys = (choices) => choices.map((choice) => choice.key);
     return Object.fromEntries(
-      devices.filter((device) => !device.error).map((device) => [
-        device.id,
-        device.choices.filter((choice) => !choice.shown).map((choice) => choice.key),
+      devices.filter((device) => !device.error).map(({ id, choices }) => [
+        id,
+        {
+          hidden: keys(choices.filter((choice) => !choice.optIn && !choice.shown)),
+          picked: keys(choices.filter((choice) => choice.optIn && choice.shown)),
+        },
       ]),
     );
   }
@@ -124,7 +145,7 @@
     if (removed > 0 && !(await page.confirm(t("warn_remove", { count: removed })))) return;
     page.busy(true);
     try {
-      await page.saved(await page.save(hiddenById()));
+      await page.saved(await page.save(selectionById()));
     } catch (err) {
       page.alert(err.message);
     } finally {

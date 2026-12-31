@@ -25,10 +25,11 @@ module.exports = {
 		);
 	},
 
-	async setHidden({ homey, body }) {
+	async setSelection({ homey, body }) {
 		for (const device of devicesOf(homey)) {
-			const hidden = body[device.getData().id];
-			if (Array.isArray(hidden)) await device.hideValues(hidden);
+			const selection = body[device.getData().id];
+			if (Array.isArray(selection?.hidden) && Array.isArray(selection.picked))
+				await device.selectValues(selection);
 		}
 		return [];
 	},

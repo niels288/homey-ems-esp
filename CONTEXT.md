@@ -6,7 +6,8 @@
 | **EMS device** | A device on the bus as EMS-ESP groups it: `boiler` (also heat pumps such as the EnviLine, product 172), `thermostat`, `mixer`, … One Homey device per EMS device. |
 | **Entity** | One value of an EMS device, e.g. `curflowtemp` or `hc1.seltemp`. Identified by its **key**: the short name, prefixed with the circuit (`hc1.`, `dhw.`) where it has one. |
 | **Meta** | What EMS-ESP says about an entity: `type`, `uom`, `fullname`, `writeable`, `min`/`max`, `enum`. Comes with every entity in `GET /api/<device>/entities` (EMS-ESP 3.7+). |
-| **Reading** | An entity that is not `writeable`. Everything the app exposes is a reading, except the settings. |
+| **Reading** | An entity that is not `writeable`. Everything the app exposes is a reading, except the settings and the opt-in values. |
+| **Opt-in value** | A `writeable` entity Homey may not change. Shown read-only, and only when the user picks it (ADR 0011). |
 | **Discovery** | Turning the entity list plus meta into Homey capabilities; runs on device init, so new firmware entities appear without re-pairing. |
 | **Gateway name** | The `<hostname>.local` a gateway announces over mDNS. A device remembers it to find its gateway back at a new IP address (ADR 0008). |
 | **Hidden value** | An entity the user chose not to show; its key is kept in the device store, and discovery skips it (ADR 0002). |

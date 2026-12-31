@@ -4,7 +4,7 @@ const { Gateway, describeError, isKeyError } = require("../../lib/gateway");
 
 const CHOICES = ["ems_dhw_mode"];
 
-// Pairing and repair share the "values" view: `values` lists each device's choices, `save` takes the hidden keys per device id.
+// Pairing and repair share the "values" view: `values` lists each device's choices, `save` takes the selection (`hidden` and `picked` keys) per device id.
 module.exports = class EmsDriver extends Homey.Driver {
 	async onInit() {
 		this.#action("set_switch", ["ems_switch"], ({ state }) => state === "on");
@@ -112,7 +112,7 @@ module.exports = class EmsDriver extends Homey.Driver {
 			selected = devices;
 		});
 
-		// Nothing exists yet, so the proposal is every value that has a reading now, or will once the device has watched long enough.
+		// Nothing exists yet, so the proposal is every reading that has a value now, or will once the device has watched long enough.
 		session.setHandler(
 			"values",
 			this.#explained(async () =>
@@ -124,7 +124,8 @@ module.exports = class EmsDriver extends Homey.Driver {
 						choices: (await gateway.choices(device.data.type)).map(
 							(choice) => ({
 								...choice,
-								shown: choice.value !== null || choice.pending,
+								shown:
+									!choice.optIn && (choice.value !== null || choice.pending),
 							}),
 						),
 					})),
@@ -132,10 +133,10 @@ module.exports = class EmsDriver extends Homey.Driver {
 			),
 		);
 
-		session.setHandler("save", async (hiddenById) =>
+		session.setHandler("save", async (selectionById) =>
 			selected.map((device) => ({
 				...device,
-				store: { hidden: hiddenById[device.data.id] ?? [] },
+				store: selectionById[device.data.id] ?? {},
 			})),
 		);
 	}
@@ -155,8 +156,8 @@ module.exports = class EmsDriver extends Homey.Driver {
 			]),
 		);
 
-		session.setHandler("save", async (hiddenById) => {
-			await device.hideValues(hiddenById[id] ?? []);
+		session.setHandler("save", async (selectionById) => {
+			if (selectionById[id]) await device.selectValues(selectionById[id]);
 			return [];
 		});
 	}

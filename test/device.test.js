@@ -36,6 +36,7 @@ class Device {
 	setCapabilityOptions = async (id, options) =>
 		this.capabilities.set(id, options);
 	registerCapabilityListener() {}
+	getCapabilityValue = () => null;
 	setCapabilityValue = async () => {};
 	setAvailable = async () => {
 		this.unavailable = null;
@@ -156,4 +157,28 @@ test("a refused key does not move the device to another gateway with the same na
 	await device.onInit();
 	assert.equal(device.getSetting("host"), "gw");
 	assert.equal(device.unavailable, "errors.key_needed");
+});
+
+test("settings off the allowlist appear only when picked, and can go again", async (t) => {
+	const design = "measure_temperature.hc1_designtemp";
+	const device = new EmsDevice({ host: "gw" });
+	gateway(t, entities);
+	await device.onInit();
+	const readings = device.getCapabilities();
+	assert.ok(!readings.includes(design));
+	const choice = (await device.valueChoices()).find(
+		({ key }) => key === "hc1.designtemp",
+	);
+	assert.deepEqual(
+		[choice.optIn, choice.shown, choice.value],
+		[true, false, 60],
+	);
+
+	await device.selectValues({ hidden: [], picked: ["hc1.designtemp"] });
+	assert.deepEqual(
+		device.getCapabilities().toSorted(),
+		[...readings, design].toSorted(),
+	);
+	await device.selectValues({ hidden: [], picked: [] });
+	assert.deepEqual(device.getCapabilities().toSorted(), readings.toSorted());
 });
