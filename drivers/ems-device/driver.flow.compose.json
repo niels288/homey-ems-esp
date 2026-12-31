@@ -96,6 +96,49 @@
 				"en": "For example after a power cut or an update of EMS-ESP. Noticed within about 5 minutes.",
 				"nl": "Bijvoorbeeld na een stroomstoring of een update van EMS-ESP. De app merkt dit binnen ongeveer 5 minuten."
 			}
+		},
+		{
+			"id": "settings_changed",
+			"title": {
+				"en": "Settings changed outside Homey",
+				"nl": "Instellingen zijn buiten Homey veranderd"
+			},
+			"hint": {
+				"en": "For example the heating curve after a power cut, or someone at the thermostat. The app looks every 5 minutes, and waits 10 minutes after a restart of the gateway. It also covers settings you do not show in Homey. It only reports: it does not put them back.",
+				"nl": "Bijvoorbeeld de stooklijn na een stroomstoring, of iemand bij de thermostaat. De app kijkt elke 5 minuten, en wacht 10 minuten na een herstart van de gateway. Ook instellingen die je niet toont in Homey tellen mee. De app meldt het alleen en zet ze niet terug."
+			},
+			"tokens": [
+				{
+					"type": "string",
+					"name": "changes",
+					"title": {
+						"en": "Changes",
+						"nl": "Wijzigingen"
+					},
+					"example": {
+						"en": "hc1 design temperature: 40 °C → 60 °C",
+						"nl": "hc1 ontwerptemperatuur: 40 °C → 60 °C"
+					}
+				},
+				{
+					"type": "number",
+					"name": "count",
+					"title": {
+						"en": "Number of changes",
+						"nl": "Aantal wijzigingen"
+					},
+					"example": 2
+				},
+				{
+					"type": "boolean",
+					"name": "restarted",
+					"title": {
+						"en": "After a restart of the gateway",
+						"nl": "Na een herstart van de gateway"
+					},
+					"example": true
+				}
+			]
 		}
 	],
 	"actions": [

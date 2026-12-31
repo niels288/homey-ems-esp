@@ -214,7 +214,7 @@ async function polling(t, { store, uptime = 1000 } = {}) {
 				: {
 						...values,
 						...state.more,
-						hc1: { ...values.hc1, offsettemp: state.offset },
+						hc1: { ...values.hc1, ...state.hc1, offsettemp: state.offset },
 					};
 		const status = method === "POST" ? state.status : 200;
 		return {
@@ -317,4 +317,98 @@ test("a new fault starts the Flow card once, also when the user hid the value", 
 			{ code: "A01(5347)", details: "A01(5347) 29.12.2026 13:08" },
 		],
 	]);
+});
+
+test("settings that differ once a restart has settled start the Flow card, with old and new value", async (t) => {
+	const { device, state, after } = await polling(t);
+	state.uptime = 30;
+	state.hc1 = { designtemp: 75 };
+	await after(5);
+	state.uptime = 330;
+	await after(5);
+	assert.deepEqual(
+		device.triggered.map(([card]) => card),
+		["gateway_restarted"],
+		"values are still arriving",
+	);
+	state.uptime = 630;
+	await after(5);
+	assert.deepEqual(device.triggered.at(-1), [
+		"settings_changed",
+		{
+			changes: "hc1 design temperature: 60 °C → 75 °C",
+			count: 1,
+			restarted: true,
+		},
+	]);
+	state.uptime = 930;
+	await after(5);
+	assert.equal(device.triggered.length, 2);
+});
+
+test("a setting that changes while the gateway keeps running is reported too, once", async (t) => {
+	const { device, state, after } = await polling(t);
+	state.offset = 3;
+	state.uptime = 1300;
+	await after(5);
+	state.uptime = 1600;
+	await after(5);
+	assert.deepEqual(device.triggered, [
+		[
+			"settings_changed",
+			{
+				changes: "hc1 offset temperature: 1 °C → 3 °C",
+				count: 1,
+				restarted: false,
+			},
+		],
+	]);
+});
+
+test("a write the installation does not keep is reported as failed, not as a change from outside too", async (t) => {
+	const { device, state, after } = await polling(t);
+	await after(4.5);
+	await device.listeners[OFFSET](3);
+	// The settings are compared here, before the write can be judged.
+	state.uptime = 1300;
+	await after(0.5);
+	state.uptime = 1600;
+	await after(5);
+	await after(5);
+	assert.deepEqual(
+		device.triggered.map(([card]) => card),
+		["setting_failed"],
+	);
+});
+
+test("Homey's own change after a restart is not reported", async (t) => {
+	const { device, state, after } = await polling(t);
+	state.uptime = 20;
+	await after(5);
+	await device.listeners[OFFSET](3);
+	state.offset = 3;
+	state.uptime = 620;
+	await after(10);
+	assert.deepEqual(
+		device.triggered.map(([card]) => card),
+		["gateway_restarted"],
+	);
+});
+
+test("a refused write leaves the earlier one being watched", async (t) => {
+	const { device, state, after } = await polling(t);
+	await device.listeners[OFFSET](3);
+	state.status = 401;
+	await assert.rejects(device.listeners[OFFSET](4));
+	state.uptime = 1300;
+	await after(5);
+	state.uptime = 1600;
+	await after(5);
+	assert.deepEqual(
+		device.triggered.map(([card, { value }]) => [card, value]),
+		[
+			["setting_failed", "4 °C"],
+			["setting_failed", "3 °C"],
+		],
+	);
 });
