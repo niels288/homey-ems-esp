@@ -10,6 +10,7 @@ const {
 	isDiscovered,
 	isSetting,
 	isShown,
+	unitsOf,
 } = require("../../lib/capabilities");
 const { windowCop } = require("../../lib/cop");
 const {
@@ -19,11 +20,14 @@ const {
 	remembered,
 } = require("../../lib/fault");
 const { announced, movedTo } = require("../../lib/finder");
+const { changedKeys, settingsOf } = require("../../lib/settings");
 const { verdict } = require("../../lib/written");
 
 const RETRY_DISCOVERY_MS = 60_000;
 const UPTIME_CHECK_MS = 5 * 60_000;
 const UPTIME_STORE_S = 60 * 60;
+// After a restart the gateway collects the values from the bus bit by bit.
+const SETTLED_S = 10 * 60;
 // A Flow that tries again at once must not keep a refusing gateway busy in a loop.
 const FAILED_PAUSE_MS = 60_000;
 
@@ -52,6 +56,8 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.setStoreValue("entities", null);
 			await this.setStoreValue("uptime", null);
 			await this.setStoreValue("fault", null);
+			await this.setStoreValue("settings", null);
+			await this.setStoreValue("restarted", null);
 			this.#uptime = undefined;
 			this.#uptimeCheckedAt = 0;
 			this.#written.clear();
@@ -204,21 +210,20 @@ module.exports = class EmsDevice extends Homey.Device {
 			.filter((id) => kinds.includes(id.split(".")[0]))
 			.map((id) => ({
 				id,
-				name: this.#titleOf(id),
+				name: this.getCapabilityOptions(id).title?.en ?? id,
 			}));
 	}
 
-	#titleOf(id) {
-		return this.getCapabilityOptions(id).title?.en ?? id;
-	}
-
-	/** A setting's value as the user knows it: "on", "45 °C", or a mode's name. */
-	#textOf(id, value) {
+	/** A setting's value as the user knows it: "on", "45 °C", or a mode's name. The device need not show it. */
+	#textOf(capability, value) {
 		if (typeof value === "boolean")
 			return this.homey.__(value ? "values.on" : "values.off");
-		const mode = this.driver.modesOf(id).find((mode) => mode.id === value);
+		if (capability.names) return capability.names[value] ?? String(value);
+		const mode = this.driver
+			.modesOf(capability.id)
+			.find((mode) => mode.id === value);
 		if (mode) return mode.name;
-		const units = this.getCapabilityOptions(id).units?.en;
+		const units = unitsOf(capability);
 		return units ? `${value} ${units}` : String(value);
 	}
 
@@ -239,14 +244,22 @@ module.exports = class EmsDevice extends Homey.Device {
 		} catch (err) {
 			const reason = describeError(err, this.#translate);
 			this.#written.delete(capability.id);
-			await this.#reportFailed(capability.id, value, reason);
+			await this.#reportFailed(capability, value, reason);
 			throw new Error(reason);
 		}
 		this.#written.set(capability.id, {
 			id: capability.id,
+			capability,
 			value,
 			at: Date.now(),
 		});
+		// Homey's own change is not one the restart made.
+		const settings = this.getStoreValue("settings");
+		if (settings && capability.key in settings)
+			await this.setStoreValue("settings", {
+				...settings,
+				[capability.key]: value,
+			});
 		await this.unsetWarning().catch(this.error);
 	}
 
@@ -259,22 +272,24 @@ module.exports = class EmsDevice extends Homey.Device {
 			if (outcome === "wait") continue;
 			this.#written.delete(id);
 			if (outcome === "held") continue;
+			const { capability } = written;
 			const reason = this.homey.__("errors.not_kept", {
-				setting: this.#titleOf(id),
-				wanted: this.#textOf(id, written.value),
-				actual: this.#textOf(id, value),
+				setting: capability.options.title.en,
+				wanted: this.#textOf(capability, written.value),
+				actual: this.#textOf(capability, value),
 			});
 			await this.setWarning(reason).catch(this.error);
-			await this.#reportFailed(id, written.value, reason);
+			await this.#reportFailed(capability, written.value, reason);
 		}
 	}
 
-	async #reportFailed(id, value, reason) {
+	async #reportFailed(capability, value, reason) {
+		const { id } = capability;
 		if (Date.now() - (this.#failedAt.get(id) ?? 0) < FAILED_PAUSE_MS) return;
 		this.#failedAt.set(id, Date.now());
 		await this.#trigger("setting_failed", {
-			setting: this.#titleOf(id),
-			value: this.#textOf(id, value),
+			setting: capability.options.title.en,
+			value: this.#textOf(capability, value),
 			reason,
 		});
 	}
@@ -310,7 +325,7 @@ module.exports = class EmsDevice extends Homey.Device {
 	 * Tells Flows when the gateway restarted: its uptime went down. The last one is stored too, because a power
 	 * cut restarts Homey as well; about once an hour, not on every check.
 	 */
-	async #noticeRestart(gateway, run) {
+	async #noticeRestart(gateway, run, offered, readings) {
 		if (Date.now() - this.#uptimeCheckedAt < UPTIME_CHECK_MS) return;
 		this.#uptimeCheckedAt = Date.now();
 		const uptime = await gateway.uptime();
@@ -321,7 +336,36 @@ module.exports = class EmsDevice extends Homey.Device {
 		const restarted = last !== null && uptime < last;
 		if (restarted || stored === null || uptime - stored >= UPTIME_STORE_S)
 			await this.setStoreValue("uptime", uptime);
-		if (restarted) await this.#trigger("gateway_restarted");
+		if (restarted) {
+			await this.setStoreValue("restarted", true);
+			await this.#trigger("gateway_restarted");
+		}
+		// The readings came before this uptime, so without a restart they are from before any later one.
+		if (uptime >= SETTLED_S) await this.#keepSettings(offered, readings);
+	}
+
+	/** Remembers the settings and, the first time after a restart, tells Flows which ones differ. */
+	async #keepSettings(offered, readings) {
+		const before = this.getStoreValue("settings") ?? {};
+		const now = settingsOf(this.getData().type, offered, readings);
+		const changed = changedKeys(before, now);
+		if (this.getStoreValue("restarted")) {
+			await this.setStoreValue("restarted", null);
+			if (changed.length > 0)
+				await this.#trigger("settings_changed", {
+					count: changed.length,
+					changes: offered
+						.filter(({ key }) => changed.includes(key))
+						.map(
+							(capability) =>
+								`${capability.options.title.en}: ${this.#textOf(capability, before[capability.key])} → ${this.#textOf(capability, now[capability.key])}`,
+						)
+						.join(", "),
+				});
+		}
+		const added = Object.keys(now).some((key) => !(key in before));
+		if (added || changed.length > 0)
+			await this.setStoreValue("settings", { ...before, ...now });
 	}
 
 	// The name outlives an address change, so it is kept while the gateway still answers here.
@@ -396,7 +440,9 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.#checkWritten(readings);
 			await this.#noticeFault(readings);
 			// The values arrived, so the device is fine without this answer.
-			await this.#noticeRestart(gateway, run).catch(this.error);
+			await this.#noticeRestart(gateway, run, offered, readings).catch(
+				this.error,
+			);
 		} catch (err) {
 			// It may be restarting: look as soon as it answers.
 			this.#uptimeCheckedAt = 0;
