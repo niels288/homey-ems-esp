@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { faultOf, isNewFault, latestFault, noFaultAt } = require("../lib/fault");
+const { faultOf, isNewFault, remembered, noFaultAt } = require("../lib/fault");
 
 test("a fault keeps its identity while it lasts and after it ended, in every format EMS-ESP writes", () => {
 	for (const text of [
@@ -45,10 +45,10 @@ test("a date that comes later is remembered, an older fault is not", () => {
 	const undated = faultOf("A01(5347)");
 	const dated = faultOf("A01(5347) 29.12.2026 13:08 - now");
 	const older = faultOf("H01(5602) 23.07.2026 13:15 - 23.07.2026 13:18");
-	assert.equal(latestFault(null, undated), undated);
-	assert.equal(latestFault(undated, dated), dated);
-	assert.equal(latestFault(dated, older), dated);
-	assert.equal(latestFault(dated, undated), dated);
+	assert.equal(remembered(null, undated), undated);
+	assert.equal(remembered(undated, dated), dated);
+	assert.equal(remembered(dated, older), dated);
+	assert.equal(remembered(dated, undated), dated);
 });
 
 test("on an installation without faults the first one is new, but history that arrives late is not", () => {
@@ -56,8 +56,8 @@ test("on an installation without faults the first one is new, but history that a
 	const older = faultOf("H01(5602) 23.07.2026 13:15 - 23.07.2026 13:18");
 	assert.ok(isNewFault(none, faultOf("A01(5347) 29.12.2026 13:08 - now")));
 	assert.ok(!isNewFault(none, older));
-	assert.equal(latestFault(none, older), older);
+	assert.equal(remembered(none, older), none, "the rest of the log may follow");
 	const undated = faultOf("A01(5347)");
 	assert.ok(!isNewFault(none, undated));
-	assert.equal(latestFault(none, undated), undated);
+	assert.equal(remembered(none, undated), undated);
 });

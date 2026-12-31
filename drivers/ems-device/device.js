@@ -15,8 +15,8 @@ const { windowCop } = require("../../lib/cop");
 const {
 	faultOf,
 	isNewFault,
-	latestFault,
 	noFaultAt,
+	remembered,
 } = require("../../lib/fault");
 const { announced, movedTo } = require("../../lib/finder");
 const { verdict } = require("../../lib/written");
@@ -296,9 +296,9 @@ module.exports = class EmsDevice extends Homey.Device {
 			if (!known) await this.setStoreValue("fault", noFaultAt(Date.now()));
 			return;
 		}
-		const latest = latestFault(known, fault);
-		if (latest.code !== known?.code || latest.since !== known.since)
-			await this.setStoreValue("fault", latest);
+		const next = remembered(known, fault);
+		if (next.code !== known?.code || next.since !== known.since)
+			await this.setStoreValue("fault", next);
 		if (known && isNewFault(known, fault))
 			await this.#trigger("fault_reported", {
 				code: fault.code,
