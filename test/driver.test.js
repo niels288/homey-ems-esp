@@ -19,6 +19,7 @@ test("pairing asks for the key a gateway wants, and gives it to the device", asy
 		return {
 			ok: open,
 			status: open ? 200 : 401,
+			headers: new Headers(),
 			json: async () =>
 				open
 					? { devices: [{ type: "boiler", name: "Enviline" }] }

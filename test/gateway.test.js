@@ -217,6 +217,7 @@ test("readings carry lifetime COP, and the energy for the 24-hour COP the device
 const refusing = async () => ({
 	ok: false,
 	status: 401,
+	headers: new Headers(),
 	json: async () => ({ message: "authentication failed" }),
 });
 
@@ -244,10 +245,21 @@ test("a read that EMS-ESP refuses tells a missing key from a wrong one", async (
 	});
 });
 
+test("a locked gateway is recognised by its header alone", async (t) => {
+	t.mock.method(globalThis, "fetch", async () => ({
+		ok: false,
+		status: 401,
+		headers: new Headers({ "WWW-Authenticate": 'Basic realm="EMS-ESP"' }),
+		json: async () => ({ message: "worded otherwise" }),
+	}));
+	await assert.rejects(new Gateway("gw").emsDevices(), { code: "key_needed" });
+});
+
 test("another web server's 401 does not ask for an EMS-ESP key", async (t) => {
 	t.mock.method(globalThis, "fetch", async () => ({
 		ok: false,
 		status: 401,
+		headers: new Headers({ "WWW-Authenticate": 'Basic realm="printer"' }),
 		json: async () => JSON.parse("<html>"),
 	}));
 	await assert.rejects(new Gateway("gw").emsDevices(), /HTTP 401/);
@@ -277,19 +289,20 @@ test("a refused write tells a missing token from one without write access", asyn
 
 test("every explained error has its text in both languages", () => {
 	for (const language of ["en", "nl"]) {
-		const { errors, pair } = require(`../locales/${language}.json`);
+		const { errors } = require(`../locales/${language}.json`);
 		for (const code of [
 			"key_needed",
 			"key_refused",
 			"no_values",
 			"write_needs_key",
 			"write_refused",
-		])
+		]) {
+			assert.ok(errors[code], `${language}: ${code}`);
 			assert.equal(
-				describeError({ code }, (key) => errors[key.slice(7)]),
+				describeError({ code }, (key) => errors[key.split(".")[1]]),
 				errors[code],
 			);
-		assert.ok(errors.write_refused && pair.key_needed && pair.key_refused);
+		}
 	}
 });
 

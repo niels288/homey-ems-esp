@@ -17,9 +17,9 @@ gateway and reading all fail on 3.10.
   decide about writes.
 - Pairing first connects without a key and asks for one only when the gateway
   wants it. A gateway that refuses counts as found.
-- EMS-ESP is recognised by the body of its 401. Its `WWW-Authenticate` header
-  names it too, but is left out when a wrong key was sent. Any other 401 is an
-  ordinary error: the app does not ask for an EMS-ESP key then.
+- EMS-ESP is recognised by its 401: the `WWW-Authenticate` header names it, or,
+  because that is left out when a wrong key was sent, the body above. Any other
+  401 is an ordinary error: the app does not ask for an EMS-ESP key then.
 - A refused key does not make a device look for its gateway elsewhere (ADR
   0008): the gateway is there, and one with the same name must not take over.
 

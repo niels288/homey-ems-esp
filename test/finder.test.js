@@ -29,6 +29,7 @@ function locked(t, key) {
 		return {
 			ok: open,
 			status: open ? 200 : 401,
+			headers: new Headers(),
 			json: async () => (open ? BOILER : { message: "authentication failed" }),
 		};
 	});

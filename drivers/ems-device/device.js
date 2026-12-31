@@ -102,7 +102,8 @@ module.exports = class EmsDevice extends Homey.Device {
 			);
 			capabilities = await this.#syncCapabilities(capabilities);
 		} catch (err) {
-			if (run !== this.#run || (await this.#followGateway(run, err))) return;
+			if (run !== this.#run || (await this.#followGateway(run, gateway, err)))
+				return;
 			await this.setUnavailable(describeError(err, this.#translate)).catch(
 				this.error,
 			);
@@ -209,14 +210,14 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	/** After a failed request: restarts on the gateway's new address if it has one. Returns whether the failure needs no more handling: moved, or a newer run took over. */
-	async #followGateway(run, err) {
+	async #followGateway(run, gateway, err) {
 		// It still answers here; another gateway with the same name must not take over.
 		if (isKeyError(err)) return false;
 		const address = await movedTo(announced(this.homey), {
 			name: this.getStoreValue("gateway"),
-			host: this.getSetting("host"),
+			host: gateway.host,
 			type: this.getData().type,
-			token: this.getSetting("token"),
+			token: gateway.token,
 		});
 		if (run !== this.#run) return true;
 		if (!address) return false;
@@ -258,7 +259,8 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.setAvailable();
 			if (run === this.#run) await this.#learnGatewayName(gateway.host);
 		} catch (err) {
-			if (run !== this.#run || (await this.#followGateway(run, err))) return;
+			if (run !== this.#run || (await this.#followGateway(run, gateway, err)))
+				return;
 			await this.setUnavailable(describeError(err, this.#translate)).catch(
 				this.error,
 			);
