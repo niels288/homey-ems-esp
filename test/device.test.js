@@ -203,7 +203,7 @@ test("settings off the allowlist appear only when picked, and can go again", asy
 
 // A device that has polled once, and a clock and gateway to steer the next polls.
 async function polling(t, { store, uptime = 1000 } = {}) {
-	const state = { now: 1e12, uptime, offset: 1, status: 200 };
+	const state = { now: 1e12, uptime, offset: 1, status: 200, more: {} };
 	t.mock.method(Date, "now", () => state.now);
 	t.mock.method(globalThis, "fetch", async (url, { method }) => {
 		const { pathname } = new URL(url);
@@ -211,7 +211,11 @@ async function polling(t, { store, uptime = 1000 } = {}) {
 			? { system: { uptimeSec: state.uptime } }
 			: pathname.endsWith("/entities")
 				? entities
-				: { ...values, hc1: { ...values.hc1, offsettemp: state.offset } };
+				: {
+						...values,
+						...state.more,
+						hc1: { ...values.hc1, offsettemp: state.offset },
+					};
 		const status = method === "POST" ? state.status : 200;
 		return {
 			ok: status === 200,
@@ -293,4 +297,24 @@ test("a restart is noticed too when Homey restarted with it", async (t) => {
 	});
 	assert.deepEqual(device.triggered, [["gateway_restarted", undefined]]);
 	assert.equal(device.getStoreValue("uptime"), 60);
+});
+
+test("a new fault starts the Flow card once, also when the user hid the value", async (t) => {
+	const { device, state, after } = await polling(t, {
+		store: { hidden: ["lastcode"] },
+	});
+	await after(1);
+	assert.ok(!device.hasCapability("ems_text.lastcode"));
+	assert.deepEqual(device.triggered, [], "the fault it finds is history");
+
+	state.more = { lastcode: "A01(5347) 29.12.2026 13:08" };
+	await after(1);
+	state.more = { lastcode: "A01(5347) 29.12.2026 13:08-29.12.2026 13:55" };
+	await after(1);
+	assert.deepEqual(device.triggered, [
+		[
+			"fault_reported",
+			{ code: "A01(5347)", details: "A01(5347) 29.12.2026 13:08" },
+		],
+	]);
 });

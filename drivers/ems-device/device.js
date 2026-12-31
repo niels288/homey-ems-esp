@@ -12,6 +12,12 @@ const {
 	isShown,
 } = require("../../lib/capabilities");
 const { windowCop } = require("../../lib/cop");
+const {
+	faultOf,
+	isNewFault,
+	noFaultAt,
+	remembered,
+} = require("../../lib/fault");
 const { announced, movedTo } = require("../../lib/finder");
 const { verdict } = require("../../lib/written");
 
@@ -45,6 +51,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.setStoreValue("gateway", null);
 			await this.setStoreValue("entities", null);
 			await this.setStoreValue("uptime", null);
+			await this.setStoreValue("fault", null);
 			this.#uptime = undefined;
 			this.#uptimeCheckedAt = 0;
 			this.#written.clear();
@@ -109,6 +116,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		const run = this.#run;
 		const gateway = this.#gateway(settings);
 		const { type } = this.getData();
+		let offered;
 		let capabilities;
 		try {
 			const entities = await gateway.entities(type, this.#knownEntities());
@@ -116,10 +124,10 @@ module.exports = class EmsDevice extends Homey.Device {
 			if (run !== this.#run) return;
 			await this.setStoreValue("entities", entities);
 			const selection = this.#selection();
-			capabilities = capabilitiesOf(entities, type).filter((capability) =>
-				isShown(capability, selection),
+			offered = capabilitiesOf(entities, type);
+			capabilities = await this.#syncCapabilities(
+				offered.filter((capability) => isShown(capability, selection)),
 			);
-			capabilities = await this.#syncCapabilities(capabilities);
 		} catch (err) {
 			if (run !== this.#run || (await this.#followGateway(run, gateway, err)))
 				return;
@@ -135,7 +143,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		if (run !== this.#run) return;
 		this.log(`${type}: ${capabilities.length} capabilities`);
 		const poll = async () => {
-			await this.#update(gateway, type, capabilities, run);
+			await this.#update(gateway, type, offered, capabilities, run);
 			if (run !== this.#run) return;
 			this.#timer = this.homey.setTimeout(poll, settings.poll_interval * 1000);
 		};
@@ -279,6 +287,25 @@ module.exports = class EmsDevice extends Homey.Device {
 			.catch(this.error);
 	}
 
+	// A fault that is there at the first look is history: it says nothing about now.
+	async #noticeFault(readings) {
+		const text = readings.find(({ id }) => id === "ems_text.lastcode")?.value;
+		const fault = faultOf(text);
+		const known = this.getStoreValue("fault");
+		if (!fault) {
+			if (!known) await this.setStoreValue("fault", noFaultAt(Date.now()));
+			return;
+		}
+		const next = remembered(known, fault);
+		if (next.code !== known?.code || next.since !== known.since)
+			await this.setStoreValue("fault", next);
+		if (known && isNewFault(known, fault))
+			await this.#trigger("fault_reported", {
+				code: fault.code,
+				details: text,
+			});
+	}
+
 	/**
 	 * Tells Flows when the gateway restarted: its uptime went down. The last one is stored too, because a power
 	 * cut restarts Homey as well; about once an hour, not on every check.
@@ -346,15 +373,20 @@ module.exports = class EmsDevice extends Homey.Device {
 		return { id, value };
 	}
 
-	async #update(gateway, type, capabilities, run) {
+	// Reads everything the gateway offers: a fault counts even when the user hid its value.
+	async #update(gateway, type, offered, capabilities, run) {
 		try {
-			const readings = await Promise.all(
-				(await gateway.readings(type, capabilities)).map((reading) =>
-					reading.energy ? this.#windowed(reading, capabilities) : reading,
-				),
+			const readings = await gateway.readings(type, offered);
+			const shown = new Set(capabilities.map(({ id }) => id));
+			const values = await Promise.all(
+				readings
+					.filter(({ id }) => shown.has(id))
+					.map((reading) =>
+						reading.energy ? this.#windowed(reading, capabilities) : reading,
+					),
 			);
 			await Promise.all(
-				readings
+				values
 					.filter(({ value }) => value !== null)
 					.map(({ id, value }) => this.setCapabilityValue(id, value)),
 			);
@@ -362,6 +394,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			if (run !== this.#run) return;
 			await this.#learnGatewayName(gateway.host);
 			await this.#checkWritten(readings);
+			await this.#noticeFault(readings);
 			// The values arrived, so the device is fine without this answer.
 			await this.#noticeRestart(gateway, run).catch(this.error);
 		} catch (err) {

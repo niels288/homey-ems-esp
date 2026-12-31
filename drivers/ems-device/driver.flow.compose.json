@@ -1,6 +1,43 @@
 {
 	"triggers": [
 		{
+			"id": "fault_reported",
+			"title": {
+				"en": "A fault is reported",
+				"nl": "Er is een storing gemeld"
+			},
+			"hint": {
+				"en": "Starts once for each new fault, also when you do not show the last error code in Homey. The heat pump or boiler and the thermostat often report the same fault: pick one of the two.",
+				"nl": "Start één keer per nieuwe storing, ook als je de laatste foutcode niet toont in Homey. De warmtepomp of ketel en de thermostaat melden vaak dezelfde storing: kies een van de twee."
+			},
+			"tokens": [
+				{
+					"type": "string",
+					"name": "code",
+					"title": {
+						"en": "Fault code",
+						"nl": "Storingscode"
+					},
+					"example": {
+						"en": "A01(5347)",
+						"nl": "A01(5347)"
+					}
+				},
+				{
+					"type": "string",
+					"name": "details",
+					"title": {
+						"en": "Code with time",
+						"nl": "Code met tijd"
+					},
+					"example": {
+						"en": "A01(5347) 29.12.2026 13:08 - now",
+						"nl": "A01(5347) 29.12.2026 13:08 - now"
+					}
+				}
+			]
+		},
+		{
 			"id": "setting_failed",
 			"title": {
 				"en": "Changing a setting failed",
