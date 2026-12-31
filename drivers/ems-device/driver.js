@@ -58,6 +58,19 @@ module.exports = class EmsDriver extends Homey.Driver {
 			?.getData();
 	}
 
+	// The views show a rejected handler's message to the user.
+	#explained(handler) {
+		return async (...args) => {
+			try {
+				return await handler(...args);
+			} catch (err) {
+				throw new Error(
+					describeError(err, (key, tokens) => this.homey.__(key, tokens)),
+				);
+			}
+		};
+	}
+
 	async onPair(session) {
 		let gateway;
 		let emsDevices = [];
@@ -67,18 +80,15 @@ module.exports = class EmsDriver extends Homey.Driver {
 			gatewaysAmong(announced(this.homey)),
 		);
 
-		session.setHandler("host", async (host) => {
-			gateway = new Gateway(String(host).trim());
-			try {
+		session.setHandler(
+			"host",
+			this.#explained(async (host) => {
+				gateway = new Gateway(String(host).trim());
 				emsDevices = await gateway.emsDevices();
-			} catch (err) {
-				throw new Error(
-					describeError(err, (key, tokens) => this.homey.__(key, tokens)),
-				);
-			}
-			if (emsDevices.length === 0)
-				throw new Error(this.homey.__("pair.no_devices"));
-		});
+				if (emsDevices.length === 0)
+					throw new Error(this.homey.__("pair.no_devices"));
+			}),
+		);
 
 		session.setHandler("list_devices", async () =>
 			emsDevices.map(({ type }) => ({
@@ -96,17 +106,22 @@ module.exports = class EmsDriver extends Homey.Driver {
 		});
 
 		// Nothing exists yet, so the proposal is every value that has a reading now, or will once the device has watched long enough.
-		session.setHandler("values", async () =>
-			Promise.all(
-				selected.map(async (device) => ({
-					id: device.data.id,
-					name: device.name,
-					paired: false,
-					choices: (await gateway.choices(device.data.type)).map((choice) => ({
-						...choice,
-						shown: choice.value !== null || choice.pending,
+		session.setHandler(
+			"values",
+			this.#explained(async () =>
+				Promise.all(
+					selected.map(async (device) => ({
+						id: device.data.id,
+						name: device.name,
+						paired: false,
+						choices: (await gateway.choices(device.data.type)).map(
+							(choice) => ({
+								...choice,
+								shown: choice.value !== null || choice.pending,
+							}),
+						),
 					})),
-				})),
+				),
 			),
 		);
 
@@ -121,14 +136,17 @@ module.exports = class EmsDriver extends Homey.Driver {
 	async onRepair(session, device) {
 		const id = device.getData().id;
 
-		session.setHandler("values", async () => [
-			{
-				id,
-				name: device.getName(),
-				paired: true,
-				choices: await device.valueChoices(),
-			},
-		]);
+		session.setHandler(
+			"values",
+			this.#explained(async () => [
+				{
+					id,
+					name: device.getName(),
+					paired: true,
+					choices: await device.valueChoices(),
+				},
+			]),
+		);
 
 		session.setHandler("save", async (hiddenById) => {
 			await device.hideValues(hiddenById[id] ?? []);

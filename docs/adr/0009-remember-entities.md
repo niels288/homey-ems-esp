@@ -31,3 +31,7 @@ source of 3.8.6 and the development version of 2026-12-31.
   old capabilities stay until the device is added again.
 - Pairing while the wrong device answers, and it has a value, gives a short
   list. It grows after a gateway restart in the other order.
+- The first start after updating to 1.5.2 has no remembered list yet. If the
+  wrong device answers then, and it has a value, capabilities are still lost
+  once. Refusing every short first list would shut out buses where the smaller
+  thermostat always answers.
