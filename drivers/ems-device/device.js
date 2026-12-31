@@ -285,9 +285,9 @@ module.exports = class EmsDevice extends Homey.Device {
 	 */
 	async #noticeRestart(gateway, run) {
 		if (Date.now() - this.#uptimeCheckedAt < UPTIME_CHECK_MS) return;
+		this.#uptimeCheckedAt = Date.now();
 		const uptime = await gateway.uptime();
 		if (run !== this.#run || typeof uptime !== "number") return;
-		this.#uptimeCheckedAt = Date.now();
 		const stored = this.getStoreValue("uptime");
 		const last = this.#uptime ?? stored;
 		this.#uptime = uptime;
@@ -362,7 +362,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			if (run !== this.#run) return;
 			await this.#learnGatewayName(gateway.host);
 			await this.#checkWritten(readings);
-			// The values arrived, so the device is fine; the next poll asks again.
+			// The values arrived, so the device is fine without this answer.
 			await this.#noticeRestart(gateway, run).catch(this.error);
 		} catch (err) {
 			// It may be restarting: look as soon as it answers.

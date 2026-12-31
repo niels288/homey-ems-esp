@@ -14,8 +14,8 @@ and no Flow could react to the restart.
 - The regular poll compares what Homey wrote with what the gateway reports.
   There is no extra request and nothing is written again: whether to retry is
   up to the user's Flow.
-- A value gets one minute to arrive and must then hold for ten. A switch is
-  judged once, after that minute: a hot water charge turns itself off when done.
+- A value gets one minute to arrive and must then hold for ten. A hot
+  water charge is judged once, after that minute: it turns itself off when done.
 - A failure shows as a warning on the device, until a later change is accepted,
   and starts the Flow card "Changing a setting failed". A refused write starts
   the same card. It starts at most once a minute per setting, so a Flow that

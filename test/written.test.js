@@ -14,10 +14,12 @@ test("a written number gets a minute to arrive, then must hold for ten", () => {
 	assert.equal(verdict(written, 48, 60 * MINUTE), "failed");
 });
 
-test("a switch is judged once, because a hot water charge ends on its own", () => {
+test("a hot water charge is judged once, because it ends on its own", () => {
 	const written = { id: "ems_switch.dhw_charge", value: true, at: 0 };
 	assert.equal(verdict(written, true, MINUTE), "held");
 	assert.equal(verdict(written, false, MINUTE), "failed");
+	const aux = { id: "ems_switch.auxheateroff", value: true, at: 0 };
+	assert.equal(verdict(aux, true, MINUTE), "wait");
 });
 
 test("a mode compares by its position, whichever type it was written as", () => {
