@@ -17,7 +17,8 @@ capabilities and their Insights.
 - The device's store keeps the **hidden** entity keys, not the shown ones, so
   entities a firmware update adds still appear without user action.
 - Pairing, repair and the settings page share one renderer
-  (`drivers/ems-device/pair/values.html`, copied into `settings/index.html`;
+  (`drivers/ems-device/pair/values.html`, copied into `repair/values.html` next
+  to it, where Homey looks for repair views, and into `settings/index.html`;
   `test/views.test.js` keeps the copies equal).
 
 ## Consequences

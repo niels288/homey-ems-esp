@@ -106,6 +106,72 @@ test("discover fails on an empty entity list instead of removing every capabilit
 	);
 });
 
+// A gateway with a room controller (HMC310) and an app controller (EasyControl) on one bus.
+const thermostat = require("./fixtures/thermostat-entities.json");
+const easyControl = {
+	errorcode: { type: "string" },
+	lastcode: { type: "string" },
+	datetime: { type: "string" },
+};
+
+test("entities refuses a first answer without a single value", async (t) => {
+	t.mock.method(
+		globalThis,
+		"fetch",
+		answering({ "/api/thermostat/entities": easyControl }),
+	);
+	await assert.rejects(new Gateway("gw").entities("thermostat"), {
+		code: "no_values",
+	});
+});
+
+test("entities completes the answer of another device, with or without values", async (t) => {
+	const withValue = {
+		...easyControl,
+		datetime: { type: "string", value: "x" },
+	};
+	for (const answer of [easyControl, withValue]) {
+		t.mock.method(
+			globalThis,
+			"fetch",
+			answering({ "/api/thermostat/entities": answer }),
+		);
+		const entities = await new Gateway("gw").entities("thermostat", thermostat);
+		assert.deepEqual(entities, { ...answer, ...thermostat });
+	}
+});
+
+test("entities keeps a missing entity that still has a value, and drops one that is gone", async (t) => {
+	const { "hc1.seltemp": seltemp, ...rest } = thermostat;
+	t.mock.method(
+		globalThis,
+		"fetch",
+		answering({
+			"/api/thermostat/entities": rest,
+			"/api/thermostat/values": { hc1: { seltemp: 21.5 } },
+		}),
+	);
+	const entities = await new Gateway("gw").entities("thermostat", {
+		...thermostat,
+		renamed: { type: "number" },
+	});
+	assert.deepEqual(entities["hc1.seltemp"], seltemp);
+	assert.ok(!("renamed" in entities));
+});
+
+test("entities grows from a list learned while the wrong device answered", async (t) => {
+	t.mock.method(
+		globalThis,
+		"fetch",
+		answering({
+			"/api/thermostat/entities": { ...thermostat, ...easyControl },
+		}),
+	);
+	const entities = await new Gateway("gw").entities("thermostat", easyControl);
+	assert.ok("hc1.seltemp" in entities);
+	assert.equal(globalThis.fetch.mock.callCount(), 1);
+});
+
 test("choices list every value with its current reading, null where the gateway has none", async (t) => {
 	t.mock.method(
 		globalThis,

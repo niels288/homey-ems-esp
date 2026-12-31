@@ -1,5 +1,5 @@
 const Homey = require("homey");
-const { Gateway, describeError } = require("../../lib/gateway");
+const { Gateway, capabilitiesOf, describeError } = require("../../lib/gateway");
 const {
 	gatewayValue,
 	isDiscovered,
@@ -24,8 +24,11 @@ module.exports = class EmsDevice extends Homey.Device {
 	async onSettings({ newSettings, changedKeys }) {
 		// Stopped first: a poll still in flight must not bring the old address or name back.
 		this.#stop();
-		// The user's address wins: forget the old gateway's name, or the device would go back to it.
-		if (changedKeys.includes("host")) await this.setStoreValue("gateway", null);
+		// The user's address wins: forget the old gateway's name, or the device would go back to it, and its entities.
+		if (changedKeys.includes("host")) {
+			await this.setStoreValue("gateway", null);
+			await this.setStoreValue("entities", null);
+		}
 		// Not awaited: Homey saves the new settings only after onSettings returns.
 		this.#start(newSettings).catch(this.error);
 	}
@@ -35,6 +38,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		const hidden = new Set(this.#hidden());
 		const choices = await new Gateway(this.getSetting("host")).choices(
 			this.getData().type,
+			this.#knownEntities(),
 		);
 		return choices.map((choice) => ({
 			...choice,
@@ -59,6 +63,10 @@ module.exports = class EmsDevice extends Homey.Device {
 		return this.getStoreValue("hidden") ?? [];
 	}
 
+	#knownEntities() {
+		return this.getStoreValue("entities") ?? {};
+	}
+
 	async onDeleted() {
 		this.#stop();
 	}
@@ -75,8 +83,12 @@ module.exports = class EmsDevice extends Homey.Device {
 		const { type } = this.getData();
 		let capabilities;
 		try {
+			const entities = await gateway.entities(type, this.#knownEntities());
+			// A newer run may be on another gateway: this answer is not to be remembered then.
+			if (run !== this.#run) return;
+			await this.setStoreValue("entities", entities);
 			const hidden = new Set(this.#hidden());
-			capabilities = (await gateway.discover(type)).filter(
+			capabilities = capabilitiesOf(entities, type).filter(
 				({ key }) => !hidden.has(key),
 			);
 			capabilities = await this.#syncCapabilities(capabilities);

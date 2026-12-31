@@ -33,5 +33,9 @@
   "1.5.1": {
     "en": "Clearer first step when adding a device: choose the gateway found, or enter its address.",
     "nl": "Duidelijkere eerste stap bij het toevoegen van een apparaat: kies de gevonden gateway, of vul het adres in."
+  },
+  "1.5.2": {
+    "en": "The thermostat keeps its values when the EMS-ESP gateway restarts, for example after a power cut. Repair works again.",
+    "nl": "De thermostaat houdt zijn waarden als de EMS-ESP-gateway herstart, bijvoorbeeld na een stroomstoring. Repareren werkt weer."
   }
 }
