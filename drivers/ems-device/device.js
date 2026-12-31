@@ -223,7 +223,12 @@ module.exports = class EmsDevice extends Homey.Device {
 		if (!address) return false;
 		this.log(`${this.getStoreValue("gateway")} moved to ${address}`);
 		await this.setSettings({ host: address });
-		if (run === this.#run) await this.#start(this.getSettings());
+		if (run === this.#run)
+			await this.#start({
+				...this.getSettings(),
+				host: address,
+				token: gateway.token,
+			});
 		return true;
 	}
 
