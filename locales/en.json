@@ -17,7 +17,7 @@
 		"on": "on",
 		"off": "off",
 		"only_with_value": "Only with a value",
-		"all": "All",
+		"all": "All readings",
 		"count": "__shown__ of __total__ values shown",
 		"warn_remove": "__count__ values will be removed from Homey, with their Insights history. Flows that use them stop working.",
 		"settings_title": "Values per device",

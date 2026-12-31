@@ -69,7 +69,7 @@ module.exports = class EmsDevice extends Homey.Device {
 		return new Gateway(host, token);
 	}
 
-	// Hidden rather than shown keys are stored, so entities a firmware update adds appear on their own.
+	// Hidden rather than shown keys are stored, so readings a firmware update adds appear on their own; settings only when picked.
 	#selection() {
 		return {
 			hidden: this.getStoreValue("hidden") ?? [],

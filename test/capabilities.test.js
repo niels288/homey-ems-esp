@@ -273,3 +273,8 @@ test("no defrost reading without an activity, or with an activity list the app d
 	const shorter = { ...entities.boiler.hpactivity, enum: ["off", "heating"] };
 	assert.deepEqual(defrostCapabilities({ hpactivity: shorter }), []);
 });
+
+test("write-only commands stay out: they have no value to show", () => {
+	for (const key of ["reset", "shutdown", "chimneysweeper", "mandefrost"])
+		assert.equal(capabilityFor(key, entities.boiler[key], "boiler"), null, key);
+});
