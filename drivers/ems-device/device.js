@@ -9,6 +9,7 @@ const {
 	gatewayValue,
 	isDiscovered,
 	isSetting,
+	isShown,
 } = require("../../lib/capabilities");
 const { windowCop } = require("../../lib/cop");
 const { announced, movedTo } = require("../../lib/finder");
@@ -40,7 +41,7 @@ module.exports = class EmsDevice extends Homey.Device {
 
 	/** Every value this device's gateway offers, marked whether the user shows it. */
 	async valueChoices() {
-		const hidden = new Set(this.#hidden());
+		const selection = this.#selection();
 		const choices = await this.#gateway().choices(
 			this.getData().type,
 			this.#knownEntities(),
@@ -53,13 +54,14 @@ module.exports = class EmsDevice extends Homey.Device {
 				(this.hasCapability(choice.id)
 					? this.getCapabilityValue(choice.id)
 					: null),
-			shown: !hidden.has(choice.key),
+			shown: isShown(choice, selection),
 		}));
 	}
 
-	/** Hides these entity keys, shows the rest; a hidden value's capability (and its Insights) is removed. */
-	async hideValues(keys) {
-		await this.setStoreValue("hidden", keys);
+	/** Shows the user's selection: entity keys `hidden` and opt-in keys `picked`. Any other value's capability (and its Insights) is removed. */
+	async selectValues({ hidden, picked }) {
+		await this.setStoreValue("hidden", hidden);
+		await this.setStoreValue("picked", picked);
 		await this.#start(this.getSettings());
 	}
 
@@ -68,8 +70,11 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	// Hidden rather than shown keys are stored, so entities a firmware update adds appear on their own.
-	#hidden() {
-		return this.getStoreValue("hidden") ?? [];
+	#selection() {
+		return {
+			hidden: this.getStoreValue("hidden") ?? [],
+			picked: this.getStoreValue("picked") ?? [],
+		};
 	}
 
 	#knownEntities() {
@@ -96,9 +101,9 @@ module.exports = class EmsDevice extends Homey.Device {
 			// A newer run may be on another gateway: this answer is not to be remembered then.
 			if (run !== this.#run) return;
 			await this.setStoreValue("entities", entities);
-			const hidden = new Set(this.#hidden());
-			capabilities = capabilitiesOf(entities, type).filter(
-				({ key }) => !hidden.has(key),
+			const selection = this.#selection();
+			capabilities = capabilitiesOf(entities, type).filter((capability) =>
+				isShown(capability, selection),
 			);
 			capabilities = await this.#syncCapabilities(capabilities);
 		} catch (err) {

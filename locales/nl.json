@@ -21,7 +21,9 @@
 		"count": "__shown__ van __total__ waarden zichtbaar",
 		"warn_remove": "__count__ waarden worden uit Homey verwijderd, met hun Insights-geschiedenis. Flows die ze gebruiken werken dan niet meer.",
 		"settings_title": "Waarden per apparaat",
-		"pending": "na 24 uur"
+		"pending": "na 24 uur",
+		"opt_in_title": "Instellingen van de installatie",
+		"opt_in_hint": "Alleen om te bekijken: Homey wijzigt deze niet. Kies welke je in de gaten wilt houden, bijvoorbeeld om in een Flow te waarschuwen als er een verandert."
 	},
 	"errors": {
 		"no_values": "De gateway geeft dit apparaat door zonder waarden. Dat kan gebeuren na een herstart van de gateway: wacht een paar minuten of herstart EMS-ESP.",

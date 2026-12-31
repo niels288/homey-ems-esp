@@ -21,7 +21,9 @@
 		"count": "__shown__ of __total__ values shown",
 		"warn_remove": "__count__ values will be removed from Homey, with their Insights history. Flows that use them stop working.",
 		"settings_title": "Values per device",
-		"pending": "after 24 hours"
+		"pending": "after 24 hours",
+		"opt_in_title": "Settings of the installation",
+		"opt_in_hint": "For viewing only: Homey does not change these. Pick the ones you want to keep an eye on, for example to warn you in a Flow when one changes."
 	},
 	"errors": {
 		"no_values": "The gateway lists this device without any values. This can happen after a restart of the gateway: wait a few minutes, or restart EMS-ESP.",

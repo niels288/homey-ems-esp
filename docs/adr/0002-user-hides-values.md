@@ -1,6 +1,6 @@
 # ADR 0002 — The user hides values; the device remembers the hidden ones
 
-- **Status:** accepted, 2026-10-20
+- **Status:** accepted, 2026-10-20; settings off the allowlist: ADR 0011
 
 ## Context
 

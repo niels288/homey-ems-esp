@@ -69,11 +69,13 @@ test("circuit keys become valid capability ids", () => {
 	);
 });
 
-test("writeable settings and unknown meta are not exposed in version 1", () => {
-	assert.equal(
-		capabilityFor("hc1.seltemp", entities.thermostat["hc1.seltemp"]),
-		null,
-	);
+// Offered to the user, shown as a value and never writeable.
+function assertOnlyShown(capability, key) {
+	assert.equal(capability.optIn, true, key);
+	assert.ok(!isSetting(capability.id) && isDiscovered(capability.id), key);
+}
+
+test("unknown meta is not exposed", () => {
 	assert.equal(capabilityFor("remotetemp", {}), null);
 });
 
@@ -138,7 +140,7 @@ test("homeyValue drops EMS-ESP's unset marker, also after its seconds-to-minutes
 	assert.equal(homeyValue(minutes, values.boiler.uptimecompheating), 386665);
 });
 
-test("the thermostat's hot water charge is a switch; the boiler's one-time charge stays out", () => {
+test("the thermostat's hot water charge is a switch; the boiler's one-time charge is only shown", () => {
 	const charge = capabilityFor(
 		"dhw.charge",
 		entities.thermostat["dhw.charge"],
@@ -147,13 +149,11 @@ test("the thermostat's hot water charge is a switch; the boiler's one-time charg
 	assert.equal(charge.id, "ems_switch.dhw_charge");
 	assert.equal(homeyValue(charge, "off"), false);
 	assert.equal(homeyValue(charge, "on"), true);
-	assert.equal(
+	assertOnlyShown(
 		capabilityFor("dhw.charge", entities.thermostat["dhw.charge"], "boiler"),
-		null,
 	);
-	assert.equal(
+	assertOnlyShown(
 		capabilityFor("dhw.onetime", entities.boiler["dhw.onetime"], "boiler"),
-		null,
 	);
 	assert.ok(isDiscovered("ems_switch.dhw_charge"));
 });
@@ -205,39 +205,38 @@ test("the hot water mode becomes a picker that reads the gateway's text and writ
 	assert.equal(gatewayValue(water, "2"), 2);
 });
 
-test("a mode whose list differs from the app's picker stays out instead of writing the wrong position", () => {
+test("a mode whose list differs from the app's picker is only shown instead of writing the wrong position", () => {
 	const other = { ...entities.thermostat["dhw.mode"], enum: ["off", "on"] };
-	assert.equal(capabilityFor("dhw.mode", other, "thermostat"), null);
+	assertOnlyShown(capabilityFor("dhw.mode", other, "thermostat"));
 });
 
-test("settings the heat pump ignores stay out", () => {
+test("settings the heat pump ignores are only shown", () => {
 	for (const [type, key] of [
 		["boiler", "dhw.seltemp"],
 		["thermostat", "hc1.mode"],
 		["thermostat", "dhw.disinfecting"],
 	])
-		assert.equal(capabilityFor(key, entities[type][key], type), null, key);
+		assertOnlyShown(capabilityFor(key, entities[type][key], type), key);
 });
 
-test("aux heater switches are settings; settings off the allowlist and on the wrong device stay out", () => {
+test("aux heater switches are settings; settings off the allowlist or on the wrong device are only shown", () => {
 	for (const key of ["auxheateronly", "auxheateroff"]) {
 		const aux = capabilityFor(key, entities.boiler[key], "boiler");
 		assert.equal(aux.id, `ems_switch.${key}`);
 		assert.ok(isSetting(aux.id) && isDiscovered(aux.id));
 	}
 	assert.equal(gatewayValue({ id: "ems_switch.auxheateroff" }, true), true);
-	assert.equal(
+	assertOnlyShown(
 		capabilityFor("hc1.seltemp", entities.thermostat["hc1.seltemp"], "boiler"),
-		null,
 	);
-	assert.equal(
-		capabilityFor(
-			"hc1.designtemp",
-			entities.thermostat["hc1.designtemp"],
-			"thermostat",
-		),
-		null,
+	const design = capabilityFor(
+		"hc1.designtemp",
+		entities.thermostat["hc1.designtemp"],
+		"thermostat",
 	);
+	assertOnlyShown(design);
+	assert.equal(design.id, "measure_temperature.hc1_designtemp");
+	assert.equal(homeyValue(design, 60), 60);
 	assert.ok(!isSetting("measure_temperature.hc1_seltemp"));
 });
 
