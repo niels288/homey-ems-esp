@@ -43,7 +43,7 @@
     "nl": "Klaar voor EMS-ESP 3.10, dat voor elke verbinding een API-sleutel wil: de app vraagt erom als je een apparaat toevoegt. Werk je een bestaande gateway bij naar 3.10, vul de sleutel dan in bij de instellingen van elk apparaat. Duidelijkere melding als een sleutel of token geen instellingen mag wijzigen."
   },
   "1.7.0": {
-    "en": "See more of your installation: settings that Homey does not change, such as the heating curve, can now be shown as values. Pick them through Repair or the app settings; they stay off until you do.",
-    "nl": "Zie meer van je installatie: instellingen die Homey niet wijzigt, zoals de stooklijn, kun je nu als waarde tonen. Kies ze via Repareren of de app-instellingen; tot die tijd staan ze uit."
+    "en": "See more of your installation: settings that Homey does not change, such as the heating curve, can be shown as values. Pick them through Repair or the app settings. New Flow cards for when changing a setting failed and when the gateway restarted; a device also warns when the installation does not keep a change.",
+    "nl": "Zie meer van je installatie: instellingen die Homey niet wijzigt, zoals de stooklijn, kun je als waarde tonen. Kies ze via Repareren of de app-instellingen. Nieuwe Flow-kaarten voor als een instelling wijzigen mislukt en als de gateway is herstart; een apparaat waarschuwt ook als de installatie een wijziging niet vasthoudt."
   }
 }

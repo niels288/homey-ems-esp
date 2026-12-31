@@ -8,9 +8,19 @@ class Device {
 		this.settings = { host, token, poll_interval: 60 };
 		this.store = store;
 		this.capabilities = new Map();
+		this.triggered = [];
+		this.listeners = {};
+		this.driver = { modesOf: () => [] };
 		this.homey = {
 			__: (key) => key,
-			setTimeout: () => 0,
+			flow: {
+				getDeviceTriggerCard: (card) => ({
+					trigger: async (_, tokens) => this.triggered.push([card, tokens]),
+				}),
+			},
+			setTimeout: (callback) => {
+				this.next = callback;
+			},
 			clearTimeout: () => {},
 			discovery: {
 				getStrategy: () => ({ getDiscoveryResults: () => announced }),
@@ -35,7 +45,15 @@ class Device {
 	getCapabilityOptions = (id) => this.capabilities.get(id);
 	setCapabilityOptions = async (id, options) =>
 		this.capabilities.set(id, options);
-	registerCapabilityListener() {}
+	registerCapabilityListener(id, listener) {
+		this.listeners[id] = listener;
+	}
+	setWarning = async (message) => {
+		this.warning = message;
+	};
+	unsetWarning = async () => {
+		this.warning = null;
+	};
 	getCapabilityValue = () => null;
 	setCapabilityValue = async () => {};
 	setAvailable = async () => {
@@ -181,4 +199,98 @@ test("settings off the allowlist appear only when picked, and can go again", asy
 	);
 	await device.selectValues({ hidden: [], picked: [] });
 	assert.deepEqual(device.getCapabilities().toSorted(), readings.toSorted());
+});
+
+// A device that has polled once, and a clock and gateway to steer the next polls.
+async function polling(t, { store, uptime = 1000 } = {}) {
+	const state = { now: 1e12, uptime, offset: 1, status: 200 };
+	t.mock.method(Date, "now", () => state.now);
+	t.mock.method(globalThis, "fetch", async (url, { method }) => {
+		const { pathname } = new URL(url);
+		const body = pathname.endsWith("/system")
+			? { system: { uptimeSec: state.uptime } }
+			: pathname.endsWith("/entities")
+				? entities
+				: { ...values, hc1: { ...values.hc1, offsettemp: state.offset } };
+		const status = method === "POST" ? state.status : 200;
+		return {
+			ok: status === 200,
+			status,
+			headers: new Headers(),
+			json: async () => body,
+		};
+	});
+	const device = new EmsDevice({ host: "gw", token: "key", store });
+	await device.onInit();
+	const after = async (minutes) => {
+		state.now += minutes * 60_000;
+		await device.next();
+	};
+	return { device, state, after };
+}
+const OFFSET = "ems_setpoint.hc1_offsettemp";
+
+test("a value the installation takes back starts the Flow card and warns on the device, once", async (t) => {
+	const { device, state, after } = await polling(t);
+	await device.listeners[OFFSET](3);
+	await after(0.5);
+	assert.deepEqual(device.triggered, [], "still on its way");
+	state.offset = 3;
+	await after(1);
+	state.offset = 1;
+	await after(3);
+	await after(1);
+	assert.equal(device.triggered.length, 1);
+	const [card, tokens] = device.triggered[0];
+	assert.equal(card, "setting_failed");
+	assert.match(tokens.value, /^3/);
+	assert.equal(device.warning, "errors.not_kept");
+
+	await device.listeners[OFFSET](2);
+	assert.equal(device.warning, null);
+});
+
+test("a value that holds is not watched for ever", async (t) => {
+	const { device, state, after } = await polling(t);
+	await device.listeners[OFFSET](3);
+	state.offset = 3;
+	await after(10);
+	state.offset = 1;
+	await after(1);
+	assert.deepEqual(device.triggered, []);
+});
+
+test("a refused write starts the Flow card, but not again within a minute", async (t) => {
+	const { device, state } = await polling(t);
+	state.status = 401;
+	const write = () =>
+		assert.rejects(device.listeners[OFFSET](3), /write_refused/);
+	await write();
+	await write();
+	assert.equal(device.triggered.length, 1);
+	assert.equal(device.triggered[0][1].reason, "errors.write_refused");
+	state.now += 60_000;
+	await write();
+	assert.equal(device.triggered.length, 2);
+});
+
+test("a restart of the gateway is noticed by its uptime, once", async (t) => {
+	const { device, state, after } = await polling(t);
+	state.uptime = 1300;
+	await after(5);
+	assert.deepEqual(device.triggered, []);
+	state.uptime = 60;
+	await after(5);
+	state.uptime = 360;
+	await after(5);
+	assert.deepEqual(device.triggered, [["gateway_restarted", undefined]]);
+});
+
+test("a restart is noticed too when Homey restarted with it", async (t) => {
+	const { device } = await polling(t, {
+		store: { uptime: 90_000 },
+		uptime: 60,
+	});
+	assert.deepEqual(device.triggered, [["gateway_restarted", undefined]]);
+	assert.equal(device.getStoreValue("uptime"), 60);
 });
