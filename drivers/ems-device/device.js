@@ -12,7 +12,12 @@ const {
 	isShown,
 } = require("../../lib/capabilities");
 const { windowCop } = require("../../lib/cop");
-const { faultOf, isNewFault } = require("../../lib/fault");
+const {
+	faultOf,
+	isNewFault,
+	latestFault,
+	noFaultAt,
+} = require("../../lib/fault");
 const { announced, movedTo } = require("../../lib/finder");
 const { verdict } = require("../../lib/written");
 
@@ -282,15 +287,19 @@ module.exports = class EmsDevice extends Homey.Device {
 			.catch(this.error);
 	}
 
-	// The first fault seen is history: it says nothing about now.
+	// A fault that is there at the first look is history: it says nothing about now.
 	async #noticeFault(readings) {
 		const text = readings.find(({ id }) => id === "ems_text.lastcode")?.value;
 		const fault = faultOf(text);
-		if (!fault) return;
 		const known = this.getStoreValue("fault");
-		const isNew = known !== null && isNewFault(known, fault);
-		if (known === null || isNew) await this.setStoreValue("fault", fault);
-		if (isNew)
+		if (!fault) {
+			if (!known) await this.setStoreValue("fault", noFaultAt(Date.now()));
+			return;
+		}
+		const latest = latestFault(known, fault);
+		if (latest.code !== known?.code || latest.since !== known.since)
+			await this.setStoreValue("fault", latest);
+		if (known && isNewFault(known, fault))
 			await this.#trigger("fault_reported", {
 				code: fault.code,
 				details: text,
