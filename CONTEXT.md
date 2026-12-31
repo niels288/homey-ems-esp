@@ -14,6 +14,6 @@
 | **COP** | Coefficient of performance: heat supplied ÷ electricity consumed (aux heater included), from the gateway's own counters (ADR 0003). |
 | **Setting** | A writeable entity Homey may change, from an allowlist per device type (`SETTINGS` in `lib/capabilities.js`): a **switch** (on/off), a **setpoint** (number within the app's own limits) or a **mode** (picker over the gateway's enum). Needs an API key with write access (ADR 0004, 0006). |
 | **API key** | What EMS-ESP 3.10+ wants with every request, reads included; made in its web interface with "Read" or "Read and Write". Older versions have an **access token** instead, needed only for a setting. Both live in the device setting `token` (ADR 0010). |
-| **Changed setting** | A setting with another value after a restart of the gateway than before it, whether Homey shows or may write it (ADR 0014). |
+| **Changed outside Homey** | A writeable entity, a setting or an opt-in value, that got another value than Homey last saw or wrote (ADR 0014). |
 | **Defrosting** | Derived on/off reading: the heat pump's `hpactivity` at its defrost position (the 7th), compared by position because the gateway names it in its own language. |
 | **Overview** | The dashboard widget: an animated cross-section of the house, drawn from the devices' capabilities; `lib/overview.js` gives it numbers and a **mode** (heating, hot water, defrosting, aux heater, standby) (ADR 0005, 0007). |

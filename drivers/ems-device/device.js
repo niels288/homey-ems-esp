@@ -253,13 +253,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			value,
 			at: Date.now(),
 		});
-		// Homey's own change is not one the restart made.
-		const settings = this.getStoreValue("settings");
-		if (settings && capability.key in settings)
-			await this.setStoreValue("settings", {
-				...settings,
-				[capability.key]: value,
-			});
+		await this.#rememberSetting(capability.key, value);
 		await this.unsetWarning().catch(this.error);
 	}
 
@@ -272,6 +266,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			if (outcome === "wait") continue;
 			this.#written.delete(id);
 			if (outcome === "held") continue;
+			await this.#rememberSetting(written.capability.key, value);
 			const { capability } = written;
 			const reason = this.homey.__("errors.not_kept", {
 				setting: capability.options.title.en,
@@ -322,10 +317,10 @@ module.exports = class EmsDevice extends Homey.Device {
 	}
 
 	/**
-	 * Tells Flows when the gateway restarted: its uptime went down. The last one is stored too, because a power
+	 * Every 5 minutes: compares the settings, and tells Flows when the gateway restarted: its uptime went down. The last one is stored too, because a power
 	 * cut restarts Homey as well; about once an hour, not on every check.
 	 */
-	async #noticeRestart(gateway, run, offered, readings) {
+	async #checkGateway(gateway, run, offered, readings) {
 		if (Date.now() - this.#uptimeCheckedAt < UPTIME_CHECK_MS) return;
 		this.#uptimeCheckedAt = Date.now();
 		const uptime = await gateway.uptime();
@@ -340,32 +335,44 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.setStoreValue("restarted", true);
 			await this.#trigger("gateway_restarted");
 		}
-		// The readings came before this uptime, so without a restart they are from before any later one.
-		if (uptime >= SETTLED_S) await this.#keepSettings(offered, readings);
+		// Until then the values are still coming in from the bus.
+		if (uptime >= SETTLED_S) await this.#compareSettings(offered, readings);
 	}
 
-	/** Remembers the settings and, the first time after a restart, tells Flows which ones differ. */
-	async #keepSettings(offered, readings) {
+	/** Tells Flows which settings changed since the last look, other than by Homey, and remembers them. */
+	async #compareSettings(offered, readings) {
 		const before = this.getStoreValue("settings") ?? {};
 		const now = settingsOf(this.getData().type, offered, readings);
+		// A value Homey just wrote is judged by #checkWritten.
+		for (const { capability } of this.#written.values())
+			delete now[capability.key];
 		const changed = changedKeys(before, now);
-		if (this.getStoreValue("restarted")) {
-			await this.setStoreValue("restarted", null);
-			if (changed.length > 0)
-				await this.#trigger("settings_changed", {
-					count: changed.length,
-					changes: offered
-						.filter(({ key }) => changed.includes(key))
-						.map(
-							(capability) =>
-								`${capability.options.title.en}: ${this.#textOf(capability, before[capability.key])} → ${this.#textOf(capability, now[capability.key])}`,
-						)
-						.join(", "),
-				});
-		}
+		const restarted = Boolean(this.getStoreValue("restarted"));
+		if (restarted) await this.setStoreValue("restarted", null);
 		const added = Object.keys(now).some((key) => !(key in before));
 		if (added || changed.length > 0)
 			await this.setStoreValue("settings", { ...before, ...now });
+		if (changed.length === 0) return;
+		const changes = offered
+			.filter(({ key }) => changed.includes(key))
+			.map((capability) => {
+				const [from, to] = [before, now].map((settings) =>
+					this.#textOf(capability, settings[capability.key]),
+				);
+				return `${capability.options.title.en}: ${from} → ${to}`;
+			});
+		await this.#trigger("settings_changed", {
+			changes: changes.join(", "),
+			count: changed.length,
+			restarted,
+		});
+	}
+
+	// Homey's own change, or one already reported as failed, is not a change from outside.
+	async #rememberSetting(key, value) {
+		const settings = this.getStoreValue("settings");
+		if (settings && key in settings)
+			await this.setStoreValue("settings", { ...settings, [key]: value });
 	}
 
 	// The name outlives an address change, so it is kept while the gateway still answers here.
@@ -440,7 +447,7 @@ module.exports = class EmsDevice extends Homey.Device {
 			await this.#checkWritten(readings);
 			await this.#noticeFault(readings);
 			// The values arrived, so the device is fine without this answer.
-			await this.#noticeRestart(gateway, run, offered, readings).catch(
+			await this.#checkGateway(gateway, run, offered, readings).catch(
 				this.error,
 			);
 		} catch (err) {

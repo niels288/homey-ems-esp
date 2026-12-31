@@ -335,25 +335,49 @@ test("settings that differ once a restart has settled start the Flow card, with 
 	await after(5);
 	assert.deepEqual(device.triggered.at(-1), [
 		"settings_changed",
-		{ count: 1, changes: "hc1 design temperature: 60 °C → 75 °C" },
+		{
+			changes: "hc1 design temperature: 60 °C → 75 °C",
+			count: 1,
+			restarted: true,
+		},
 	]);
 	state.uptime = 930;
 	await after(5);
 	assert.equal(device.triggered.length, 2);
 });
 
-test("a setting someone changes without a restart is not reported", async (t) => {
+test("a setting that changes while the gateway keeps running is reported too, once", async (t) => {
 	const { device, state, after } = await polling(t);
 	state.offset = 3;
 	state.uptime = 1300;
 	await after(5);
-	state.uptime = 20;
+	state.uptime = 1600;
 	await after(5);
-	state.uptime = 620;
-	await after(10);
+	assert.deepEqual(device.triggered, [
+		[
+			"settings_changed",
+			{
+				changes: "hc1 offset temperature: 1 °C → 3 °C",
+				count: 1,
+				restarted: false,
+			},
+		],
+	]);
+});
+
+test("a write the installation does not keep is reported as failed, not as a change from outside too", async (t) => {
+	const { device, state, after } = await polling(t);
+	await after(4.5);
+	await device.listeners[OFFSET](3);
+	// The settings are compared here, before the write can be judged.
+	state.uptime = 1300;
+	await after(0.5);
+	state.uptime = 1600;
+	await after(5);
+	await after(5);
 	assert.deepEqual(
 		device.triggered.map(([card]) => card),
-		["gateway_restarted"],
+		["setting_failed"],
 	);
 });
 
