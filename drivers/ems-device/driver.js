@@ -136,7 +136,7 @@ module.exports = class EmsDriver extends Homey.Driver {
 		session.setHandler("save", async (selectionById) =>
 			selected.map((device) => ({
 				...device,
-				store: selectionById[device.data.id],
+				store: selectionById[device.data.id] ?? {},
 			})),
 		);
 	}

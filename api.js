@@ -28,7 +28,8 @@ module.exports = {
 	async setSelection({ homey, body }) {
 		for (const device of devicesOf(homey)) {
 			const selection = body[device.getData().id];
-			if (selection) await device.selectValues(selection);
+			if (Array.isArray(selection?.hidden) && Array.isArray(selection.picked))
+				await device.selectValues(selection);
 		}
 		return [];
 	},
